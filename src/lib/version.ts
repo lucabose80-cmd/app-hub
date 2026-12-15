@@ -19,10 +19,34 @@ const GERMAN_MB_FORMATTER = new Intl.NumberFormat("de-DE", {
   maximumFractionDigits: 1,
 });
 
+const STRICT_CURRENT_VERSION_RE =
+  /^[vV]?\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z.-]+)?$/;
+const STRICT_VERSION_CODE_RE = /^\d{1,9}$/;
+
 export function normalizeVersionLabel(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return trimmed;
   return /^[vV]/.test(trimmed) ? `v${trimmed.slice(1)}` : `v${trimmed}`;
+}
+
+export function sanitizeCurrentVersion(
+  raw: string | null | undefined,
+): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (trimmed.length === 0 || trimmed.length > 24) return null;
+  if (!STRICT_CURRENT_VERSION_RE.test(trimmed)) return null;
+  return normalizeVersionLabel(trimmed);
+}
+
+export function sanitizeVersionCode(
+  raw: string | null | undefined,
+): number | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!STRICT_VERSION_CODE_RE.test(trimmed)) return null;
+  const parsed = Number.parseInt(trimmed, 10);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
 export function extractVersion(

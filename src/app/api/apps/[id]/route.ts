@@ -3,7 +3,11 @@ import { metric } from "@vercel/functions";
 import { getAppById } from "@/config/apps";
 import { fetchAppRelease } from "@/lib/github";
 import { resolveSiteOrigin } from "@/lib/site-url";
-import { isUpdateAvailable, normalizeVersionLabel } from "@/lib/version";
+import {
+  isUpdateAvailable,
+  sanitizeCurrentVersion,
+  sanitizeVersionCode,
+} from "@/lib/version";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -44,22 +48,17 @@ export async function GET(
     const origin = resolveSiteOrigin(request);
     const searchParams = request.nextUrl.searchParams;
 
-    const currentParam = searchParams.get("current")?.trim() || null;
-    const currentCodeParam = searchParams.get("currentCode")?.trim() || null;
-    const parsedCode = currentCodeParam
-      ? Number.parseInt(currentCodeParam, 10)
-      : null;
-    const currentVersionCode =
-      parsedCode !== null && Number.isSafeInteger(parsedCode) && parsedCode > 0
-        ? parsedCode
-        : null;
+    const currentVersion = sanitizeCurrentVersion(searchParams.get("current"));
+    const currentVersionCode = sanitizeVersionCode(
+      searchParams.get("currentCode"),
+    );
 
     const hasVersionCheckInput =
-      currentParam !== null || currentVersionCode !== null;
+      currentVersion !== null || currentVersionCode !== null;
 
     const updateAvailable = hasVersionCheckInput
       ? isUpdateAvailable({
-          currentVersion: currentParam,
+          currentVersion,
           currentVersionCode,
           latestVersion: release.version,
           latestVersionCode: release.versionCode,
@@ -90,9 +89,7 @@ export async function GET(
         ...(hasVersionCheckInput
           ? {
               updateCheck: {
-                currentVersion: currentParam
-                  ? normalizeVersionLabel(currentParam)
-                  : null,
+                currentVersion,
                 currentVersionCode,
                 updateAvailable,
               },

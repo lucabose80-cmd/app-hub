@@ -6,7 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, Download, Sparkles, X } from "lucide-react";
 import type { AppAccent } from "@/config/apps";
 import { ACCENT_CLASSES } from "@/lib/accents";
-import { isUpdateAvailable, normalizeVersionLabel } from "@/lib/version";
+import {
+  isUpdateAvailable,
+  sanitizeCurrentVersion,
+  sanitizeVersionCode,
+} from "@/lib/version";
 
 export interface BannerAppSummary {
   id: string;
@@ -31,8 +35,12 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
   const appParam = searchParams.get("app")?.trim().toLowerCase() ?? "";
   const updateParam = searchParams.get("update")?.trim().toLowerCase() ?? "";
   const fromParam = searchParams.get("from")?.trim() ?? "";
-  const currentParam = searchParams.get("current")?.trim() ?? null;
-  const currentCodeRaw = searchParams.get("currentCode")?.trim() ?? null;
+  const currentLabelFromQuery = sanitizeCurrentVersion(
+    searchParams.get("current"),
+  );
+  const currentVersionCode = sanitizeVersionCode(
+    searchParams.get("currentCode"),
+  );
 
   const isUpdateIntent =
     updateParam === "1" || updateParam === "true" || Boolean(fromParam);
@@ -41,24 +49,16 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
     ? apps.find((item) => item.id.toLowerCase() === appParam)
     : undefined;
 
-  const queryKey = `${appParam}|${updateParam}|${fromParam}|${currentParam ?? ""}|${currentCodeRaw ?? ""}`;
+  const queryKey = `${appParam}|${updateParam}|${fromParam}|${currentLabelFromQuery ?? ""}|${currentVersionCode ?? ""}`;
 
   if (!targetApp || !isUpdateIntent || dismissedKey === queryKey) {
     return null;
   }
 
-  const parsedCode = currentCodeRaw
-    ? Number.parseInt(currentCodeRaw, 10)
-    : null;
-  const currentVersionCode =
-    parsedCode !== null && Number.isSafeInteger(parsedCode) && parsedCode > 0
-      ? parsedCode
-      : null;
-
   const updateStatus =
-    currentParam !== null || currentVersionCode !== null
+    currentLabelFromQuery !== null || currentVersionCode !== null
       ? isUpdateAvailable({
-          currentVersion: currentParam,
+          currentVersion: currentLabelFromQuery,
           currentVersionCode,
           latestVersion: targetApp.version,
           latestVersionCode: targetApp.versionCode,
@@ -66,8 +66,8 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
       : null;
 
   const accent = ACCENT_CLASSES[targetApp.accent];
-  const currentLabel = currentParam
-    ? normalizeVersionLabel(currentParam)
+  const currentLabel = currentLabelFromQuery
+    ? currentLabelFromQuery
     : currentVersionCode
       ? `Build #${currentVersionCode}`
       : null;

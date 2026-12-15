@@ -64,6 +64,22 @@ function buildFallbackRelease(app: AppConfig): ReleaseData {
   };
 }
 
+function ensureSafeGitHubUrl(
+  candidate: string | null | undefined,
+  fallback: string,
+): string {
+  if (!candidate) return fallback;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol === "https:" && parsed.hostname === "github.com") {
+      return parsed.toString();
+    }
+  } catch {
+    // Fall back on malformed URL
+  }
+  return fallback;
+}
+
 function selectApkAsset(
   assets: GitHubReleaseAsset[] | undefined,
   expectedName: string,
@@ -133,6 +149,8 @@ export async function fetchAppRelease(app: AppConfig): Promise<ReleaseData> {
     const sizeBytes =
       typeof asset?.size === "number" && asset.size > 0 ? asset.size : null;
 
+    const fallbackReleaseUrl = `https://github.com/${app.githubRepo}/releases/tag/${app.releaseTag}`;
+
     outcome = "success";
 
     return {
@@ -146,10 +164,11 @@ export async function fetchAppRelease(app: AppConfig): Promise<ReleaseData> {
       updatedAtFormatted: formatGermanDate(updatedAt),
       sizeBytes,
       sizeLabel: formatFileSizeMb(sizeBytes),
-      downloadUrl: asset?.browser_download_url || app.directDownloadUrl,
-      releaseUrl:
-        payload.html_url ||
-        `https://github.com/${app.githubRepo}/releases/tag/${app.releaseTag}`,
+      downloadUrl: ensureSafeGitHubUrl(
+        asset?.browser_download_url,
+        app.directDownloadUrl,
+      ),
+      releaseUrl: ensureSafeGitHubUrl(payload.html_url, fallbackReleaseUrl),
       releaseTitle,
       releaseNotes: releaseBody,
       sha256: extractSha256(asset?.digest, releaseBody),
