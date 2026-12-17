@@ -76,6 +76,15 @@
   --box-cyan-bg: rgba(34, 211, 238, 0.09);
   --box-cyan-border: rgba(103, 232, 249, 0.24);
 
+  --glass-muted-bg: rgba(255, 255, 255, 0.03);
+  --glass-muted-border: rgba(255, 255, 255, 0.08);
+  --disabled-btn-bg: rgba(255, 255, 255, 0.07);
+  --disabled-btn-fg: #a1a1aa;
+  --disabled-btn-border: rgba(255, 255, 255, 0.12);
+  --web-link-bg: rgba(255, 255, 255, 0.05);
+  --web-link-bg-hover: rgba(255, 255, 255, 0.10);
+  --web-link-border: rgba(255, 255, 255, 0.14);
+
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
   }
@@ -151,6 +160,15 @@
     --accent-cyan: #0e7490;
     --box-cyan-bg: rgba(14, 116, 144, 0.07);
     --box-cyan-border: rgba(14, 116, 144, 0.18);
+
+    --glass-muted-bg: rgba(241, 245, 249, 0.62);
+    --glass-muted-border: rgba(15, 23, 42, 0.09);
+    --disabled-btn-bg: rgba(15, 23, 42, 0.06);
+    --disabled-btn-fg: #475569;
+    --disabled-btn-border: rgba(15, 23, 42, 0.12);
+    --web-link-bg: rgba(255, 255, 255, 0.72);
+    --web-link-bg-hover: rgba(255, 255, 255, 0.94);
+    --web-link-border: rgba(15, 23, 42, 0.13);
   }
 }
 
@@ -225,6 +243,15 @@
     --accent-cyan: #0e7490;
     --box-cyan-bg: rgba(14, 116, 144, 0.07);
     --box-cyan-border: rgba(14, 116, 144, 0.18);
+
+    --glass-muted-bg: rgba(241, 245, 249, 0.62);
+    --glass-muted-border: rgba(15, 23, 42, 0.09);
+    --disabled-btn-bg: rgba(15, 23, 42, 0.06);
+    --disabled-btn-fg: #475569;
+    --disabled-btn-border: rgba(15, 23, 42, 0.12);
+    --web-link-bg: rgba(255, 255, 255, 0.72);
+    --web-link-bg-hover: rgba(255, 255, 255, 0.94);
+    --web-link-border: rgba(15, 23, 42, 0.13);
   }
 }
 
@@ -294,6 +321,31 @@ body {
   background: var(--pill-bg);
   border: 1px solid var(--pill-border);
   color: var(--pill-text);
+}
+
+.glass-card-muted {
+  background: var(--glass-muted-bg);
+  border: 1px solid var(--glass-muted-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-btn-disabled {
+  background: var(--disabled-btn-bg);
+  border: 1px solid var(--disabled-btn-border);
+  color: var(--disabled-btn-fg);
+}
+
+.glass-web-link {
+  background: var(--web-link-bg);
+  border: 1px solid var(--web-link-border);
+  color: var(--text-primary);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.glass-web-link:hover {
+  background: var(--web-link-bg-hover);
 }
 
 /* Theme toggle button CSS state visibility (zero hydration flash) */
@@ -378,7 +430,10 @@ details.disclosure:not([open])::details-content {
 @media (forced-colors: active) {
   .hc-surface,
   .glass-card,
-  .glass-inset {
+  .glass-card-muted,
+  .glass-inset,
+  .glass-web-link,
+  .glass-btn-disabled {
     border: 1px solid CanvasText;
   }
 

@@ -30,7 +30,7 @@ export function InstallGuide() {
           <span>Installations-Hinweis (Android · 3 Schritte)</span>
         </summary>
 
-        <div className="border-t border-[var(--inset-border)] px-5 py-5 sm:px-6">
+        <div className="space-y-4 border-t border-[var(--inset-border)] px-5 py-5 sm:px-6">
           <ol className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
             {INSTALL_STEPS.map((item) => (
               <li key={item.step} className="flex items-start gap-3">
@@ -48,6 +48,15 @@ export function InstallGuide() {
               </li>
             ))}
           </ol>
+
+          <p className="glass-inset rounded-xl px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-muted)]">
+            <strong className="font-semibold text-[var(--text-primary)]">
+              iOS / iPhone &amp; iPad:
+            </strong>{" "}
+            Apple erlaubt keine APK-Installation — nutze stattdessen einfach die
+            jeweilige Web-App-Adresse direkt im Browser (über „Teilen → Zum
+            Home-Bildschirm“ auch wie eine App nutzbar).
+          </p>
         </div>
       </details>
     </section>

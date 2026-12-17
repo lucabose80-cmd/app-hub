@@ -6,7 +6,8 @@ Eigenständige, für Vercel optimierte Next.js-App-Router-Plattform für direkte
 
 - **Direkte GitHub-Release-Integration (`'use cache'`, 5 Minuten Revalidierung):** Liest Version, Build-Datum (`Europe/Berlin`), Dateigröße in MB und Update-Highlights direkt über die GitHub Releases API.
 - **Ausfallsicherer Fallback:** Falls die GitHub-API gedrosselt oder nicht erreichbar ist, rendert die Seite sauber weiter und verlinkt direkt die hinterlegte `.apk`-URL.
-- **Puristisches Spatial Glass UI:** Fokus auf App-Icon, direkten APK-Download-Button, *„Was bringt das Update?“* und die Feature-Liste — umschaltbar zwischen **Raster**, **Liste** und **Spotlight** sowie **Hell / Dunkel** (systembasiert mit persistentem Override).
+- **Puristisches Spatial Glass UI:** Fokus auf App-Icon, direkten APK-Download-Button, Web-App-Adresse für iOS & Browser, *„Was bringt das Update?“* und die Feature-Liste — umschaltbar zwischen **Raster**, **Liste** und **Spotlight** sowie **Hell / Dunkel** (systembasiert mit persistentem Override).
+- **Testprogramm-Sperre (`testProgramOnly`):** Unfertige Apps werden öffentlich ausgegraut und nicht zum Download angeboten; erst eine Update-Weiterleitung direkt aus der installierten APK (`/update/<id>?...`) schaltet den Download frei.
 - **Zentrale App-Registry (`src/config/apps.ts`):** Neue Apps lassen sich mit einem einzigen Konfigurationsobjekt ergänzen.
 - **Zukunftssicheres In-App-Update-System:** JSON-Endpunkte (`/api/apps`, `/api/apps/[id]`) und Deep-Link-Weiterleitung (`/update/[id]`) ermöglichen deinen Android-Apps, neue APK-Releases zu erkennen und Nutzer direkt auf das Update-Banner weiterzuleiten.
 
@@ -34,8 +35,9 @@ Bearbeite [`src/config/apps.ts`](src/config/apps.ts) und füge im Array `APPS` e
     "https://github.com/lucabose80-cmd/MeineApp/releases/download/android-latest/MeineApp.apk",
   accent: "emerald", // "emerald" | "blue" | "amber" | "rose" | "cyan"
   iconPath: "/icons/meine-app.png", // optionales Icon unter public/icons/
-  webUrl: "https://meine-app.vercel.app", // optional
+  webUrl: "https://meine-app.vercel.app", // Web-App-Adresse für iOS & Browser
   minAndroid: "Android 8.0+", // optional
+  testProgramOnly: false, // optional: true = öffentlich ausgegraut, nur via APK-Update-Weiterleitung freigeschaltet
 }
 ```
 

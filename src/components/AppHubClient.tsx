@@ -1,11 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, Check, Download, Smartphone } from "lucide-react";
-import { ACCENT_CLASSES } from "@/lib/accents";
-import type { AppWithRelease } from "@/lib/github";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Check,
+  Download,
+  Globe,
+  Lock,
+  Smartphone,
+} from "lucide-react";
+import type { AppConfig } from "@/config/apps";
+import { ACCENT_CLASSES, type AccentClasses } from "@/lib/accents";
+import type { AppWithRelease, ReleaseData } from "@/lib/github";
 import { InstallGuide } from "@/components/InstallGuide";
 import { ReleaseNotesMarkdown } from "@/components/ReleaseNotesMarkdown";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -22,23 +31,52 @@ interface AppHubClientProps {
   currentYear: number;
 }
 
+function getSafeWebUrl(webUrl?: string): { href: string; host: string } | null {
+  if (!webUrl) return null;
+  try {
+    const parsed = new URL(webUrl);
+    if (parsed.protocol !== "https:") return null;
+    const cleanPath =
+      parsed.pathname === "/" ? "" : parsed.pathname.replace(/\/+$/, "");
+    return {
+      href: parsed.toString(),
+      host: `${parsed.host}${cleanPath}`,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function UrlSelectedAppSync({
   validIds,
   onSelect,
+  onUnlockTestApp,
 }: {
   validIds: string[];
   onSelect: (id: string) => void;
+  onUnlockTestApp: (id: string | null) => void;
 }) {
   const searchParams = useSearchParams();
   const appParam = searchParams.get("app")?.trim().toLowerCase() ?? "";
+  const updateParam = searchParams.get("update")?.trim().toLowerCase() ?? "";
+  const fromParam = searchParams.get("from")?.trim() ?? "";
 
   useEffect(() => {
-    if (!appParam) return;
+    if (!appParam) {
+      onUnlockTestApp(null);
+      return;
+    }
+
     const match = validIds.find((id) => id.toLowerCase() === appParam);
     if (match) {
       onSelect(match);
+      const isUpdateIntent =
+        updateParam === "1" || updateParam === "true" || Boolean(fromParam);
+      onUnlockTestApp(isUpdateIntent ? match : null);
+    } else {
+      onUnlockTestApp(null);
     }
-  }, [appParam, validIds, onSelect]);
+  }, [appParam, updateParam, fromParam, validIds, onSelect, onUnlockTestApp]);
 
   return null;
 }
@@ -47,11 +85,15 @@ function AppIcon({
   name,
   iconPath,
   sizeClass,
+  muted = false,
 }: {
   name: string;
   iconPath?: string;
   sizeClass: string;
+  muted?: boolean;
 }) {
+  const mutedClass = muted ? "grayscale opacity-65" : "";
+
   if (iconPath) {
     return (
       <Image
@@ -59,18 +101,219 @@ function AppIcon({
         alt={`${name} App-Icon`}
         width={64}
         height={64}
-        className={`${sizeClass} shrink-0 rounded-2xl object-cover shadow-md`}
+        className={`${sizeClass} shrink-0 rounded-2xl object-cover shadow-md transition-[filter,opacity] ${mutedClass}`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClass} glass-inset flex shrink-0 items-center justify-center rounded-2xl`}
+      className={`${sizeClass} glass-inset flex shrink-0 items-center justify-center rounded-2xl ${mutedClass}`}
       aria-hidden="true"
     >
       <Smartphone className="h-6 w-6 text-[var(--text-secondary)]" />
     </div>
+  );
+}
+
+function ApkActionBlock({
+  app,
+  release,
+  accentClasses,
+  isLocked,
+  compact = false,
+  hintId,
+  showSize = true,
+  large = false,
+}: {
+  app: AppConfig;
+  release: ReleaseData;
+  accentClasses: AccentClasses;
+  isLocked: boolean;
+  compact?: boolean;
+  hintId: string;
+  showSize?: boolean;
+  large?: boolean;
+}) {
+  if (isLocked) {
+    if (compact) {
+      return (
+        <button
+          type="button"
+          aria-disabled="true"
+          onClick={(event) => event.preventDefault()}
+          className="hc-btn glass-btn-disabled inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)]"
+        >
+          <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Bald verfügbar</span>
+          <span className="sr-only"> ({app.name}, Testprogramm)</span>
+        </button>
+      );
+    }
+
+    return (
+      <div>
+        <button
+          type="button"
+          aria-disabled="true"
+          aria-describedby={hintId}
+          onClick={(event) => event.preventDefault()}
+          className={`hc-btn glass-btn-disabled flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 ${
+            large ? "py-4" : "py-3.5"
+          } text-sm font-semibold cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)]`}
+        >
+          <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Im Testprogramm · Bald verfügbar</span>
+          <span className="sr-only"> ({app.name})</span>
+        </button>
+        <p
+          id={hintId}
+          className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]"
+        >
+          APK-Download aktuell nur über Update-Weiterleitung aus der App.
+        </p>
+      </div>
+    );
+  }
+
+  if (compact) {
+    return (
+      <a
+        href={release.downloadUrl}
+        download={app.assetName}
+        className={`hc-btn inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${accentClasses.primaryBtn}`}
+      >
+        <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>APK laden</span>
+        <span className="sr-only"> ({app.name})</span>
+      </a>
+    );
+  }
+
+  return (
+    <a
+      href={release.downloadUrl}
+      download={app.assetName}
+      className={`hc-btn flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 ${
+        large ? "py-4 shadow-md" : "py-3.5 shadow-sm"
+      } text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${accentClasses.primaryBtn}`}
+    >
+      <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <span>
+        APK herunterladen
+        {showSize && release.sizeLabel ? ` · ${release.sizeLabel}` : ""}
+      </span>
+      <span className="sr-only"> ({app.name})</span>
+    </a>
+  );
+}
+
+function WebAppLinkBlock({
+  appName,
+  webUrl,
+  isLocked,
+  compact = false,
+}: {
+  appName: string;
+  webUrl?: string;
+  isLocked: boolean;
+  compact?: boolean;
+}) {
+  const safe = getSafeWebUrl(webUrl);
+  if (!safe) return null;
+
+  if (isLocked) {
+    if (compact) {
+      return (
+        <button
+          type="button"
+          aria-disabled="true"
+          onClick={(event) => event.preventDefault()}
+          className="hc-btn glass-btn-disabled inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-xs font-medium cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)]"
+        >
+          <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Web bald</span>
+          <span className="sr-only"> ({appName}, Testprogramm)</span>
+        </button>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        aria-disabled="true"
+        onClick={(event) => event.preventDefault()}
+        className="hc-btn glass-btn-disabled flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)]"
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0">
+            <span className="block text-xs font-semibold">
+              Web-App (iOS / Browser)
+              <span className="sr-only"> für {appName}</span>
+            </span>
+            <span className="block font-mono text-[11px] leading-snug opacity-80">
+              Im Testprogramm · Bald verfügbar
+            </span>
+          </span>
+        </span>
+        <Lock className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
+      </button>
+    );
+  }
+
+  if (compact) {
+    return (
+      <a
+        href={safe.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hc-btn glass-web-link inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)]"
+      >
+        <Globe
+          className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
+          aria-hidden="true"
+        />
+        <span>iOS / Web</span>
+        <span className="sr-only">
+          {" "}
+          für {appName} ({safe.host})
+        </span>
+        <ArrowUpRight
+          className="h-3 w-3 shrink-0 text-[var(--text-muted)]"
+          aria-hidden="true"
+        />
+      </a>
+    );
+  }
+
+  return (
+    <a
+      href={safe.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="hc-btn glass-web-link flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)]"
+    >
+      <span className="flex min-w-0 items-center gap-2.5">
+        <Globe
+          className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+          aria-hidden="true"
+        />
+        <span className="min-w-0">
+          <span className="block text-xs font-semibold text-[var(--text-primary)]">
+            Web-App (iOS / Browser)
+            <span className="sr-only"> für {appName}</span>
+          </span>
+          <span className="block break-all font-mono text-[11px] leading-snug text-[var(--text-muted)]">
+            {safe.host}
+          </span>
+        </span>
+      </span>
+      <ArrowUpRight
+        className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+        aria-hidden="true"
+      />
+    </a>
   );
 }
 
@@ -83,6 +326,9 @@ export function AppHubClient({
   const [selectedAppId, setSelectedAppId] = useState<string>(
     items[0]?.app.id ?? "anipulse",
   );
+  const [unlockedTestAppId, setUnlockedTestAppId] = useState<string | null>(
+    null,
+  );
 
   const activeItem =
     items.find((item) => item.app.id === selectedAppId) ?? items[0];
@@ -90,7 +336,12 @@ export function AppHubClient({
     (item) => item.app.id !== activeItem?.app.id,
   );
 
-  const validIds = items.map((item) => item.app.id);
+  const validIds = useMemo(() => items.map((item) => item.app.id), [items]);
+
+  const isAppLocked = (app: AppConfig) =>
+    Boolean(app.testProgramOnly) && unlockedTestAppId !== app.id;
+  const isAppUnlockedTest = (app: AppConfig) =>
+    Boolean(app.testProgramOnly) && unlockedTestAppId === app.id;
 
   const bannerApps: BannerAppSummary[] = items.map(({ app, release }) => ({
     id: app.id,
@@ -102,17 +353,24 @@ export function AppHubClient({
     sizeLabel: release.sizeLabel,
     downloadUrl: release.downloadUrl,
     assetName: app.assetName,
+    testProgramOnly: app.testProgramOnly,
   }));
 
   const activeColors = activeItem
     ? ACCENT_CLASSES[activeItem.app.accent]
     : ACCENT_CLASSES.emerald;
+  const activeLocked = activeItem ? isAppLocked(activeItem.app) : false;
+  const activeUnlockedTest = activeItem
+    ? isAppUnlockedTest(activeItem.app)
+    : false;
 
   return (
     <div
       className="spatial-canvas flex min-h-dvh flex-col text-[var(--text-primary)]"
       data-spotlight-accent={
-        view === "spotlight" && activeItem ? activeItem.app.accent : undefined
+        view === "spotlight" && activeItem && !activeLocked
+          ? activeItem.app.accent
+          : undefined
       }
     >
       {/* Frosted Spatial Glass Header */}
@@ -192,8 +450,8 @@ export function AppHubClient({
             Direkte Android-APKs, immer aktuell.
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-            Alle eigenen Apps an einem Ort — ein Tipp zum Herunterladen, klare
-            Update-Infos und nahtloses Drüberinstallieren ohne Datenverlust.
+            Alle eigenen Apps an einem Ort — direkte Android-APKs mit einem
+            Tipp sowie Web-Adressen für iOS &amp; Browser.
           </p>
         </section>
 
@@ -202,6 +460,7 @@ export function AppHubClient({
           <UrlSelectedAppSync
             validIds={validIds}
             onSelect={setSelectedAppId}
+            onUnlockTestApp={setUnlockedTestAppId}
           />
           <UpdateRedirectBanner apps={bannerApps} />
         </Suspense>
@@ -215,13 +474,23 @@ export function AppHubClient({
                 {items.map(({ app, release }) => {
                   const c = ACCENT_CLASSES[app.accent];
                   const isSelected = app.id === activeItem.app.id;
+                  const locked = isAppLocked(app);
+                  const unlockedTest = isAppUnlockedTest(app);
 
                   return (
                     <article
                       key={app.id}
                       id={app.id}
-                      className={`glass-card flex flex-col justify-between gap-3 rounded-2xl p-3.5 transition-all ${
-                        isSelected ? c.activeTileRing : "opacity-90"
+                      className={`${
+                        locked ? "glass-card-muted" : "glass-card"
+                      } flex flex-col justify-between gap-3 rounded-2xl p-3.5 transition-all ${
+                        isSelected
+                          ? locked
+                            ? "ring-2 ring-[var(--text-muted)]/60"
+                            : c.activeTileRing
+                          : locked
+                            ? ""
+                            : "opacity-90"
                       }`}
                     >
                       <button
@@ -235,44 +504,72 @@ export function AppHubClient({
                             name={app.name}
                             iconPath={app.iconPath}
                             sizeClass="h-11 w-11"
+                            muted={locked}
                           />
-                          <span className="glass-pill rounded-full px-2 py-0.5 font-mono text-xs font-semibold">
-                            {release.version ?? "APK"}
-                          </span>
+                          {locked ? (
+                            <span className="glass-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
+                              <Lock
+                                className="h-3 w-3 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>Test</span>
+                            </span>
+                          ) : (
+                            <span className="glass-pill rounded-full px-2 py-0.5 font-mono text-xs font-semibold">
+                              {release.version ?? "APK"}
+                            </span>
+                          )}
                         </div>
 
                         <div>
-                          <h2 className="truncate text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                          <h2
+                            className={`truncate text-base font-semibold tracking-tight ${
+                              locked
+                                ? "text-[var(--text-secondary)]"
+                                : "text-[var(--text-primary)]"
+                            }`}
+                          >
                             {app.name}
                           </h2>
                           <p className="mt-0.5 truncate font-mono text-xs text-[var(--text-muted)]">
-                            {release.sizeLabel ?? "Direkt-APK"}
-                            {release.updatedAtShortFormatted
-                              ? ` · ${release.updatedAtShortFormatted}`
-                              : ""}
+                            {locked
+                              ? "Testprogramm"
+                              : unlockedTest
+                                ? "Testprogramm aktiv"
+                                : `${release.sizeLabel ?? "Direkt-APK"}${
+                                    release.updatedAtShortFormatted
+                                      ? ` · ${release.updatedAtShortFormatted}`
+                                      : ""
+                                  }`}
                           </p>
                         </div>
                       </button>
 
                       <div className="space-y-1.5">
-                        <a
-                          href={release.downloadUrl}
-                          download={app.assetName}
-                          className={`hc-btn inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${c.primaryBtn}`}
-                        >
-                          <Download
-                            className="h-3.5 w-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>APK laden</span>
-                        </a>
+                        <ApkActionBlock
+                          app={app}
+                          release={release}
+                          accentClasses={c}
+                          isLocked={locked}
+                          compact
+                          hintId={`${app.id}-mobile-lock-hint`}
+                        />
+
+                        <WebAppLinkBlock
+                          appName={app.name}
+                          webUrl={app.webUrl}
+                          isLocked={locked}
+                          compact
+                        />
 
                         <button
                           type="button"
                           onClick={() => setSelectedAppId(app.id)}
-                          className={`w-full text-center text-xs cursor-pointer ${
+                          className={`min-h-8 w-full py-1 text-center text-xs cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)] ${
                             isSelected
-                              ? `${c.accentText} font-semibold`
+                              ? locked
+                                ? "text-[var(--text-primary)] font-semibold"
+                                : `${c.accentText} font-semibold`
                               : "text-[var(--text-muted)]"
                           }`}
                         >
@@ -287,7 +584,9 @@ export function AppHubClient({
               {/* Synchronisiertes Detail-Panel direkt unter dem 2-Spalten-Raster */}
               <section
                 aria-label={`Details zu ${activeItem.app.name}`}
-                className="glass-card space-y-4 rounded-[26px] p-5"
+                className={`${
+                  activeLocked ? "glass-card-muted" : "glass-card"
+                } space-y-4 rounded-[26px] p-5`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
@@ -295,19 +594,37 @@ export function AppHubClient({
                       name={activeItem.app.name}
                       iconPath={activeItem.app.iconPath}
                       sizeClass="h-11 w-11"
+                      muted={activeLocked}
                     />
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h3 className="truncate text-lg font-semibold text-[var(--text-primary)]">
                           {activeItem.app.name}
                         </h3>
-                        {activeItem.release.version ? (
-                          <span
-                            className={`font-mono text-xs font-semibold ${activeColors.accentText}`}
-                          >
-                            {activeItem.release.version}
+                        {activeLocked ? (
+                          <span className="glass-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
+                            <Lock
+                              className="h-3 w-3 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>Testprogramm</span>
                           </span>
-                        ) : null}
+                        ) : (
+                          <>
+                            {activeItem.release.version ? (
+                              <span
+                                className={`font-mono text-xs font-semibold ${activeColors.accentText}`}
+                              >
+                                {activeItem.release.version}
+                              </span>
+                            ) : null}
+                            {activeUnlockedTest ? (
+                              <span className="glass-pill rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                                Testprogramm aktiv
+                              </span>
+                            ) : null}
+                          </>
+                        )}
                       </div>
                       <p className="truncate text-xs text-[var(--text-muted)]">
                         {activeItem.app.tagline}
@@ -315,14 +632,28 @@ export function AppHubClient({
                     </div>
                   </div>
 
-                  {activeItem.release.sizeLabel ? (
+                  {!activeLocked && activeItem.release.sizeLabel ? (
                     <span className="shrink-0 font-mono text-xs text-[var(--text-muted)]">
                       {activeItem.release.sizeLabel}
                     </span>
                   ) : null}
                 </div>
 
-                {activeItem.release.isFallback ? (
+                {activeLocked ? (
+                  <div className="glass-inset flex items-start gap-2.5 rounded-2xl p-3.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                    <Lock
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong className="font-semibold text-[var(--text-primary)]">
+                        APK-Download gesperrt (Testprogramm):
+                      </strong>{" "}
+                      Aktuell nur über eine Update-Weiterleitung aus der
+                      installierten App freigeschaltet.
+                    </span>
+                  </div>
+                ) : activeItem.release.isFallback ? (
                   <div className="inline-flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]">
                     <AlertTriangle
                       className="h-3.5 w-3.5 shrink-0"
@@ -332,17 +663,35 @@ export function AppHubClient({
                   </div>
                 ) : null}
 
+                <WebAppLinkBlock
+                  appName={activeItem.app.name}
+                  webUrl={activeItem.app.webUrl}
+                  isLocked={activeLocked}
+                />
+
                 <div
-                  className={`space-y-2 rounded-2xl border p-3.5 ${activeColors.updateBox}`}
+                  className={
+                    activeLocked
+                      ? "glass-inset space-y-2 rounded-2xl p-3.5"
+                      : `space-y-2 rounded-2xl border p-3.5 ${activeColors.updateBox}`
+                  }
                 >
                   <p
-                    className={`text-xs font-semibold uppercase tracking-wider ${activeColors.accentText}`}
+                    className={`text-xs font-semibold uppercase tracking-wider ${
+                      activeLocked
+                        ? "text-[var(--text-muted)]"
+                        : activeColors.accentText
+                    }`}
                   >
                     Was bringt das Update?
                   </p>
                   <ReleaseNotesMarkdown
                     body={activeItem.release.releaseNotes}
-                    bulletClassName={activeColors.accentText}
+                    bulletClassName={
+                      activeLocked
+                        ? "text-[var(--text-muted)]"
+                        : activeColors.accentText
+                    }
                   />
                 </div>
 
@@ -357,7 +706,11 @@ export function AppHubClient({
                         className="flex items-start gap-2 text-xs leading-relaxed text-[var(--text-secondary)]"
                       >
                         <Check
-                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${activeColors.accentText}`}
+                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                            activeLocked
+                              ? "text-[var(--text-muted)]"
+                              : activeColors.accentText
+                          }`}
                           aria-hidden="true"
                         />
                         <span>{feature}</span>
@@ -372,28 +725,61 @@ export function AppHubClient({
             <div className="hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-3">
               {items.map(({ app, release }) => {
                 const c = ACCENT_CLASSES[app.accent];
+                const locked = isAppLocked(app);
+                const unlockedTest = isAppUnlockedTest(app);
 
                 return (
                   <article
                     key={app.id}
                     id={`${app.id}-desktop`}
-                    className="glass-card flex flex-col justify-between gap-6 rounded-[28px] p-6 xl:p-7"
+                    className={`${
+                      locked ? "glass-card-muted" : "glass-card"
+                    } flex flex-col justify-between gap-6 rounded-[28px] p-6 xl:p-7`}
                   >
                     <div className="space-y-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-3.5">
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span
+                            className={`text-xs font-semibold uppercase tracking-wider ${
+                              locked
+                                ? "text-[var(--text-muted)]"
+                                : c.accentText
+                            }`}
+                          >
+                            {app.category}
+                          </span>
+
+                          {locked ? (
+                            <span className="glass-pill inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
+                              <Lock
+                                className="h-3 w-3 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>Testprogramm</span>
+                            </span>
+                          ) : (
+                            <div className="flex flex-wrap items-center justify-end gap-1.5">
+                              {unlockedTest ? (
+                                <span className="glass-pill rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                                  Testprogramm aktiv
+                                </span>
+                              ) : null}
+                              <span className="glass-pill rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold">
+                                {release.version ?? "APK"}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-3.5">
                           <AppIcon
                             name={app.name}
                             iconPath={app.iconPath}
                             sizeClass="h-14 w-14 xl:h-16 xl:w-16"
+                            muted={locked}
                           />
                           <div className="min-w-0">
-                            <span
-                              className={`inline-block text-xs font-semibold uppercase tracking-wider ${c.accentText}`}
-                            >
-                              {app.category}
-                            </span>
-                            <h2 className="mt-0.5 truncate text-xl xl:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                            <h2 className="text-xl xl:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
                               {app.name}
                             </h2>
                             <p className="text-xs xl:text-sm text-[var(--text-muted)]">
@@ -401,13 +787,9 @@ export function AppHubClient({
                             </p>
                           </div>
                         </div>
-
-                        <span className="glass-pill shrink-0 rounded-full px-2.5 py-1 font-mono text-xs font-semibold">
-                          {release.version ?? "APK"}
-                        </span>
                       </div>
 
-                      {release.isFallback ? (
+                      {!locked && release.isFallback ? (
                         <div className="inline-flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]">
                           <AlertTriangle
                             className="h-3.5 w-3.5 shrink-0"
@@ -439,37 +821,46 @@ export function AppHubClient({
                             Größe
                           </dt>
                           <dd className="mt-0.5 truncate font-mono text-xs xl:text-sm font-semibold text-[var(--text-primary)]">
-                            {release.sizeLabel ?? "Direkt-APK"}
+                            {release.sizeLabel ?? "APK"}
                           </dd>
                         </div>
                       </dl>
 
-                      <a
-                        href={release.downloadUrl}
-                        download={app.assetName}
-                        className={`hc-btn flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${c.primaryBtn}`}
-                      >
-                        <Download
-                          className="h-4 w-4 shrink-0"
-                          aria-hidden="true"
+                      <div className="space-y-2.5">
+                        <ApkActionBlock
+                          app={app}
+                          release={release}
+                          accentClasses={c}
+                          isLocked={locked}
+                          hintId={`${app.id}-desktop-lock-hint`}
                         />
-                        <span>
-                          APK herunterladen
-                          {release.sizeLabel ? ` · ${release.sizeLabel}` : ""}
-                        </span>
-                      </a>
+
+                        <WebAppLinkBlock
+                          appName={app.name}
+                          webUrl={app.webUrl}
+                          isLocked={locked}
+                        />
+                      </div>
 
                       <div
-                        className={`space-y-2 rounded-2xl border p-4 ${c.updateBox}`}
+                        className={
+                          locked
+                            ? "glass-inset space-y-2 rounded-2xl p-4"
+                            : `space-y-2 rounded-2xl border p-4 ${c.updateBox}`
+                        }
                       >
                         <p
-                          className={`text-xs font-semibold uppercase tracking-wider ${c.accentText}`}
+                          className={`text-xs font-semibold uppercase tracking-wider ${
+                            locked ? "text-[var(--text-muted)]" : c.accentText
+                          }`}
                         >
                           Was bringt das Update?
                         </p>
                         <ReleaseNotesMarkdown
                           body={release.releaseNotes}
-                          bulletClassName={c.accentText}
+                          bulletClassName={
+                            locked ? "text-[var(--text-muted)]" : c.accentText
+                          }
                         />
                       </div>
 
@@ -484,7 +875,11 @@ export function AppHubClient({
                               className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]"
                             >
                               <Check
-                                className={`mt-0.5 h-4 w-4 shrink-0 ${c.accentText}`}
+                                className={`mt-0.5 h-4 w-4 shrink-0 ${
+                                  locked
+                                    ? "text-[var(--text-muted)]"
+                                    : c.accentText
+                                }`}
                                 aria-hidden="true"
                               />
                               <span>{feature}</span>
@@ -508,10 +903,15 @@ export function AppHubClient({
           >
             {items.map(({ app, release }) => {
               const c = ACCENT_CLASSES[app.accent];
+              const locked = isAppLocked(app);
+              const unlockedTest = isAppUnlockedTest(app);
+
               return (
                 <article
                   key={app.id}
-                  className="glass-card rounded-[28px] p-5 sm:p-7"
+                  className={`${
+                    locked ? "glass-card-muted" : "glass-card"
+                  } rounded-[28px] p-5 sm:p-7`}
                 >
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
                     <div className="flex flex-col justify-between gap-5 lg:col-span-4">
@@ -521,10 +921,15 @@ export function AppHubClient({
                             name={app.name}
                             iconPath={app.iconPath}
                             sizeClass="h-14 w-14"
+                            muted={locked}
                           />
                           <div>
                             <span
-                              className={`text-xs font-semibold uppercase tracking-wider ${c.accentText}`}
+                              className={`text-xs font-semibold uppercase tracking-wider ${
+                                locked
+                                  ? "text-[var(--text-muted)]"
+                                  : c.accentText
+                              }`}
                             >
                               {app.category}
                             </span>
@@ -551,35 +956,61 @@ export function AppHubClient({
                               {release.sizeLabel}
                             </span>
                           ) : null}
+                          {locked ? (
+                            <span className="glass-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-sans font-semibold text-[var(--text-muted)]">
+                              <Lock
+                                className="h-3 w-3 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>Testprogramm</span>
+                            </span>
+                          ) : unlockedTest ? (
+                            <span className="glass-pill rounded-full px-2.5 py-1 font-sans font-semibold">
+                              Testprogramm aktiv
+                            </span>
+                          ) : null}
                         </div>
                       </div>
 
-                      <a
-                        href={release.downloadUrl}
-                        download={app.assetName}
-                        className={`hc-btn flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${c.primaryBtn}`}
-                      >
-                        <Download
-                          className="h-4 w-4 shrink-0"
-                          aria-hidden="true"
+                      <div className="space-y-2.5">
+                        <ApkActionBlock
+                          app={app}
+                          release={release}
+                          accentClasses={c}
+                          isLocked={locked}
+                          hintId={`${app.id}-list-lock-hint`}
+                          showSize={false}
                         />
-                        <span>APK herunterladen</span>
-                      </a>
+
+                        <WebAppLinkBlock
+                          appName={app.name}
+                          webUrl={app.webUrl}
+                          isLocked={locked}
+                        />
+                      </div>
                     </div>
 
                     <div className="space-y-5 lg:col-span-8">
                       <div
-                        className={`space-y-2 rounded-2xl border p-4 ${c.updateBox}`}
+                        className={
+                          locked
+                            ? "glass-inset space-y-2 rounded-2xl p-4"
+                            : `space-y-2 rounded-2xl border p-4 ${c.updateBox}`
+                        }
                       >
                         <p
-                          className={`text-xs font-semibold uppercase tracking-wider ${c.accentText}`}
+                          className={`text-xs font-semibold uppercase tracking-wider ${
+                            locked ? "text-[var(--text-muted)]" : c.accentText
+                          }`}
                         >
                           Was bringt das Update
                           {release.version ? ` (${release.version})` : ""}?
                         </p>
                         <ReleaseNotesMarkdown
                           body={release.releaseNotes}
-                          bulletClassName={c.accentText}
+                          bulletClassName={
+                            locked ? "text-[var(--text-muted)]" : c.accentText
+                          }
                         />
                       </div>
 
@@ -594,7 +1025,11 @@ export function AppHubClient({
                               className="flex items-start gap-2 text-sm text-[var(--text-secondary)]"
                             >
                               <Check
-                                className={`mt-0.5 h-4 w-4 shrink-0 ${c.accentText}`}
+                                className={`mt-0.5 h-4 w-4 shrink-0 ${
+                                  locked
+                                    ? "text-[var(--text-muted)]"
+                                    : c.accentText
+                                }`}
                                 aria-hidden="true"
                               />
                               <span>{feature}</span>
@@ -612,10 +1047,7 @@ export function AppHubClient({
 
         {/* 3. SPOTLIGHT-ANSICHT */}
         {view === "spotlight" && activeItem ? (
-          <section
-            aria-label="App im Spotlight"
-            className="space-y-6"
-          >
+          <section aria-label="App im Spotlight" className="space-y-6">
             {/* Zentriertes Glass App-Switcher Dock */}
             <div className="flex justify-center">
               <div
@@ -629,6 +1061,7 @@ export function AppHubClient({
               >
                 {items.map(({ app, release }) => {
                   const isActive = app.id === activeItem.app.id;
+                  const locked = isAppLocked(app);
                   return (
                     <button
                       key={app.id}
@@ -651,9 +1084,15 @@ export function AppHubClient({
                         name={app.name}
                         iconPath={app.iconPath}
                         sizeClass="h-5 w-5"
+                        muted={locked}
                       />
                       <span>{app.name}</span>
-                      {release.version ? (
+                      {locked ? (
+                        <Lock
+                          className="h-3 w-3 shrink-0 opacity-75"
+                          aria-hidden="true"
+                        />
+                      ) : release.version ? (
                         <span className="font-mono text-xs opacity-75">
                           {release.version}
                         </span>
@@ -664,7 +1103,11 @@ export function AppHubClient({
               </div>
             </div>
 
-            <article className="glass-card rounded-[30px] p-5 sm:p-9">
+            <article
+              className={`${
+                activeLocked ? "glass-card-muted" : "glass-card"
+              } rounded-[30px] p-5 sm:p-9`}
+            >
               <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:gap-10">
                 <div className="space-y-5 lg:col-span-5">
                   <div className="flex items-center gap-4">
@@ -672,13 +1115,33 @@ export function AppHubClient({
                       name={activeItem.app.name}
                       iconPath={activeItem.app.iconPath}
                       sizeClass="h-16 w-16"
+                      muted={activeLocked}
                     />
                     <div>
-                      <span
-                        className={`text-xs font-semibold uppercase tracking-wider ${activeColors.accentText}`}
-                      >
-                        {activeItem.app.category}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`text-xs font-semibold uppercase tracking-wider ${
+                            activeLocked
+                              ? "text-[var(--text-muted)]"
+                              : activeColors.accentText
+                          }`}
+                        >
+                          {activeItem.app.category}
+                        </span>
+                        {activeLocked ? (
+                          <span className="glass-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                            <Lock
+                              className="h-3 w-3 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>Testprogramm</span>
+                          </span>
+                        ) : activeUnlockedTest ? (
+                          <span className="glass-pill rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                            Testprogramm aktiv
+                          </span>
+                        ) : null}
+                      </div>
                       <h2 className="mt-0.5 text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
                         {activeItem.app.name}
                       </h2>
@@ -720,31 +1183,39 @@ export function AppHubClient({
                     </div>
                   </dl>
 
-                  <a
-                    href={activeItem.release.downloadUrl}
-                    download={activeItem.app.assetName}
-                    className={`hc-btn flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 text-sm font-semibold transition-colors shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 ${activeColors.primaryBtn}`}
-                  >
-                    <Download
-                      className="h-4 w-4 shrink-0"
-                      aria-hidden="true"
+                  <div className="space-y-2.5">
+                    <ApkActionBlock
+                      app={activeItem.app}
+                      release={activeItem.release}
+                      accentClasses={activeColors}
+                      isLocked={activeLocked}
+                      hintId={`${activeItem.app.id}-spotlight-lock-hint`}
+                      large
                     />
-                    <span>
-                      APK herunterladen
-                      {activeItem.release.sizeLabel
-                        ? ` · ${activeItem.release.sizeLabel}`
-                        : ""}
-                    </span>
-                  </a>
+
+                    <WebAppLinkBlock
+                      appName={activeItem.app.name}
+                      webUrl={activeItem.app.webUrl}
+                      isLocked={activeLocked}
+                    />
+                  </div>
                 </div>
 
                 <div className="flex flex-col justify-between gap-5 lg:col-span-7">
                   <div className="space-y-5">
                     <div
-                      className={`space-y-2.5 rounded-2xl border p-5 ${activeColors.updateBox}`}
+                      className={
+                        activeLocked
+                          ? "glass-inset space-y-2.5 rounded-2xl p-5"
+                          : `space-y-2.5 rounded-2xl border p-5 ${activeColors.updateBox}`
+                      }
                     >
                       <p
-                        className={`text-xs font-semibold uppercase tracking-wider ${activeColors.accentText}`}
+                        className={`text-xs font-semibold uppercase tracking-wider ${
+                          activeLocked
+                            ? "text-[var(--text-muted)]"
+                            : activeColors.accentText
+                        }`}
                       >
                         Was bringt das Update
                         {activeItem.release.version
@@ -754,7 +1225,11 @@ export function AppHubClient({
                       </p>
                       <ReleaseNotesMarkdown
                         body={activeItem.release.releaseNotes}
-                        bulletClassName={activeColors.accentText}
+                        bulletClassName={
+                          activeLocked
+                            ? "text-[var(--text-muted)]"
+                            : activeColors.accentText
+                        }
                       />
                     </div>
 
@@ -769,7 +1244,11 @@ export function AppHubClient({
                             className="glass-inset flex items-start gap-2.5 rounded-2xl p-3.5"
                           >
                             <Check
-                              className={`mt-0.5 h-4 w-4 shrink-0 ${activeColors.accentText}`}
+                              className={`mt-0.5 h-4 w-4 shrink-0 ${
+                                activeLocked
+                                  ? "text-[var(--text-muted)]"
+                                  : activeColors.accentText
+                              }`}
                               aria-hidden="true"
                             />
                             <span className="text-sm leading-snug text-[var(--text-secondary)]">
@@ -787,21 +1266,31 @@ export function AppHubClient({
                         Auch im Hub:
                       </span>
                       <div className="flex flex-wrap items-center gap-2">
-                        {otherItems.map((item) => (
-                          <button
-                            key={item.app.id}
-                            type="button"
-                            onClick={() => setSelectedAppId(item.app.id)}
-                            className="glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-85 cursor-pointer"
-                          >
-                            <AppIcon
-                              name={item.app.name}
-                              iconPath={item.app.iconPath}
-                              sizeClass="h-5 w-5"
-                            />
-                            <span>{item.app.name} →</span>
-                          </button>
-                        ))}
+                        {otherItems.map((item) => {
+                          const otherLocked = isAppLocked(item.app);
+                          return (
+                            <button
+                              key={item.app.id}
+                              type="button"
+                              onClick={() => setSelectedAppId(item.app.id)}
+                              className="glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-85 cursor-pointer"
+                            >
+                              <AppIcon
+                                name={item.app.name}
+                                iconPath={item.app.iconPath}
+                                sizeClass="h-5 w-5"
+                                muted={otherLocked}
+                              />
+                              <span>{item.app.name} →</span>
+                              {otherLocked ? (
+                                <Lock
+                                  className="h-3 w-3 shrink-0 opacity-75"
+                                  aria-hidden="true"
+                                />
+                              ) : null}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   ) : null}

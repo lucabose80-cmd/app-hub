@@ -18,15 +18,15 @@ const jetbrainsMono = JetBrains_Mono({
 const siteOrigin = resolveSiteOrigin();
 
 export const metadata: Metadata = {
-  title: "App-Hub — Android APK Downloads",
+  title: "App-Hub — Android APK Downloads & Web-Apps",
   description:
-    "Zentrale Download-Seite für meine Android-Apps AniPulse, Aufgabenliste und Nova Vanguard – direkte, fest signierte APKs, Update-Highlights und Features.",
+    "Zentrale Download-Seite für meine Apps AniPulse, Aufgabenliste und Nova Vanguard – direkte, fest signierte Android-APKs sowie Web-App-Adressen für iOS & Browser.",
   metadataBase: siteOrigin ? new URL(siteOrigin) : undefined,
   applicationName: "App-Hub",
   openGraph: {
-    title: "App-Hub — Android APK Downloads",
+    title: "App-Hub — Android APK Downloads & Web-Apps",
     description:
-      "Aktuelle, fest signierte Android-APKs für AniPulse, Aufgabenliste und Nova Vanguard direkt herunterladen.",
+      "Direkte, fest signierte Android-APKs und Web-App-Adressen für iOS & Browser.",
     type: "website",
     locale: "de_DE",
   },

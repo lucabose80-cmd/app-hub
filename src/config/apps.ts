@@ -29,6 +29,8 @@ export interface AppConfig {
   webUrl?: string;
   /** Optionale Mindest-Android-Version */
   minAndroid?: string;
+  /** Wenn true, erscheint die App öffentlich ausgegraut ohne APK-Download; nur Weiterleitungen aus der APK (?update=1) schalten den Download im Testprogramm frei. */
+  testProgramOnly?: boolean;
 }
 
 /**
@@ -112,6 +114,7 @@ export const APPS: readonly AppConfig[] = [
     iconPath: "/icons/nova-vanguard.png",
     webUrl: "https://nova-vanguard-alpha.vercel.app",
     minAndroid: "Android 7.0+",
+    testProgramOnly: true,
   },
 ] as const;
 

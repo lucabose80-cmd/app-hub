@@ -83,6 +83,7 @@ export async function GET(
         releaseUrl: release.releaseUrl,
         updatePageUrl: `${origin}/?app=${encodeURIComponent(app.id)}&update=1`,
         webUrl: app.webUrl ?? null,
+        testProgramOnly: Boolean(app.testProgramOnly),
         sha256: release.sha256,
         releaseNotes: release.releaseNotes,
         isFallback: release.isFallback,

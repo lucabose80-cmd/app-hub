@@ -22,6 +22,7 @@ export interface BannerAppSummary {
   sizeLabel: string | null;
   downloadUrl: string;
   assetName: string;
+  testProgramOnly?: boolean;
 }
 
 interface UpdateRedirectBannerProps {
@@ -103,9 +104,18 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
                   className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider ${accent.accentText}`}
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>APK-Update für {targetApp.name}</span>
+                  <span>
+                    {targetApp.testProgramOnly
+                      ? `Testprogramm-Update für ${targetApp.name}`
+                      : `APK-Update für ${targetApp.name}`}
+                  </span>
                 </span>
               )}
+              {targetApp.testProgramOnly ? (
+                <span className="glass-pill rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                  Testprogramm
+                </span>
+              ) : null}
             </div>
 
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
@@ -134,8 +144,9 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
             </div>
 
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Einfach drüberinstallieren – Daten &amp; Login bleiben dank fester
-              Signatur vollständig erhalten.
+              {targetApp.testProgramOnly
+                ? "Testprogramm-Zugang über App-Weiterleitung aktiv – einfach drüberinstallieren, Daten & Login bleiben dank fester Signatur erhalten."
+                : "Einfach drüberinstallieren – Daten & Login bleiben dank fester Signatur vollständig erhalten."}
             </p>
           </div>
         </div>
