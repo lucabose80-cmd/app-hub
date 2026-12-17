@@ -88,6 +88,31 @@ export const APPS: readonly AppConfig[] = [
     webUrl: "https://aufgabenliste-beta.vercel.app",
     minAndroid: "Android 8.0+",
   },
+  {
+    id: "nova-vanguard",
+    name: "Nova Vanguard",
+    tagline: "Sci-Fi Space Idle, Flotten & Galaxiekrieg",
+    category: "Spiele & Strategie",
+    description:
+      "Taktisches Sci-Fi Space-Idle-Spiel mit Crew-Synergien, Fahrzeug-Armeen, Planeten-Basis, Raumschlachten, Galaxiekrieg gegen echte Rivalen und Homescreen-Widgets.",
+    features: [
+      "12 Unterklassen, 9 Fraktionen & Fahrzeug-Armeen im Kampf",
+      "Planeten-Basis, Forschung, Relikte & saisonale Invasionen",
+      "Raumschiff, Station, Kreuzer-Flotten & Galaxiekrieg",
+      "Android Homescreen-Widgets für Lauf- & Kriegsstatus",
+      "100 % Offline-Fortschritt, Cloud-Sync & Push-Alarme",
+      "Automatische OTA-Updates & direkte APK-Updates über App-Hub",
+    ],
+    githubRepo: "lucabose80-cmd/nova-vanguard",
+    releaseTag: "android-latest",
+    assetName: "NovaVanguard.apk",
+    directDownloadUrl:
+      "https://github.com/lucabose80-cmd/nova-vanguard/releases/download/android-latest/NovaVanguard.apk",
+    accent: "cyan",
+    iconPath: "/icons/nova-vanguard.png",
+    webUrl: "https://nova-vanguard-alpha.vercel.app",
+    minAndroid: "Android 7.0+",
+  },
 ] as const;
 
 const APPS_BY_ID = new Map<string, AppConfig>(

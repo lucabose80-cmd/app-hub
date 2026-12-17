@@ -86,8 +86,9 @@ export function AppHubClient({
 
   const activeItem =
     items.find((item) => item.app.id === selectedAppId) ?? items[0];
-  const otherItem =
-    items.find((item) => item.app.id !== activeItem?.app.id) ?? null;
+  const otherItems = items.filter(
+    (item) => item.app.id !== activeItem?.app.id,
+  );
 
   const validIds = items.map((item) => item.app.id);
 
@@ -367,8 +368,8 @@ export function AppHubClient({
               </section>
             </div>
 
-            {/* DESKTOP (>=768px): Großzügige 2-Spalten Spatial-Glass Karten */}
-            <div className="hidden gap-6 md:grid md:grid-cols-2">
+            {/* DESKTOP (>=768px): Großzügige 2-/3-Spalten Spatial-Glass Karten */}
+            <div className="hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-3">
               {items.map(({ app, release }) => {
                 const c = ACCENT_CLASSES[app.accent];
 
@@ -376,26 +377,26 @@ export function AppHubClient({
                   <article
                     key={app.id}
                     id={`${app.id}-desktop`}
-                    className="glass-card flex flex-col justify-between gap-6 rounded-[28px] p-7"
+                    className="glass-card flex flex-col justify-between gap-6 rounded-[28px] p-6 xl:p-7"
                   >
                     <div className="space-y-5">
                       <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-4">
+                        <div className="flex min-w-0 items-center gap-3.5">
                           <AppIcon
                             name={app.name}
                             iconPath={app.iconPath}
-                            sizeClass="h-16 w-16"
+                            sizeClass="h-14 w-14 xl:h-16 xl:w-16"
                           />
-                          <div>
+                          <div className="min-w-0">
                             <span
                               className={`inline-block text-xs font-semibold uppercase tracking-wider ${c.accentText}`}
                             >
                               {app.category}
                             </span>
-                            <h2 className="mt-0.5 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                            <h2 className="mt-0.5 truncate text-xl xl:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
                               {app.name}
                             </h2>
-                            <p className="text-sm text-[var(--text-muted)]">
+                            <p className="text-xs xl:text-sm text-[var(--text-muted)]">
                               {app.tagline}
                             </p>
                           </div>
@@ -417,27 +418,27 @@ export function AppHubClient({
                       ) : null}
 
                       <dl className="glass-inset grid grid-cols-3 gap-2 rounded-2xl p-3.5">
-                        <div>
-                          <dt className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                        <div className="min-w-0">
+                          <dt className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                             Version
                           </dt>
-                          <dd className="mt-0.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
+                          <dd className="mt-0.5 truncate font-mono text-xs xl:text-sm font-semibold text-[var(--text-primary)]">
                             {release.version ?? "Aktuell"}
                           </dd>
                         </div>
-                        <div>
-                          <dt className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                        <div className="min-w-0">
+                          <dt className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                             Aktualisiert
                           </dt>
-                          <dd className="mt-0.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
+                          <dd className="mt-0.5 font-mono text-xs xl:text-sm font-semibold text-[var(--text-primary)]">
                             {release.updatedAtFormatted ?? "Aktuell"}
                           </dd>
                         </div>
-                        <div>
-                          <dt className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
-                            Dateigröße
+                        <div className="min-w-0">
+                          <dt className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                            Größe
                           </dt>
-                          <dd className="mt-0.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
+                          <dd className="mt-0.5 truncate font-mono text-xs xl:text-sm font-semibold text-[var(--text-primary)]">
                             {release.sizeLabel ?? "Direkt-APK"}
                           </dd>
                         </div>
@@ -620,7 +621,7 @@ export function AppHubClient({
               <div
                 role="group"
                 aria-label="App im Spotlight wählen"
-                className="inline-flex items-center gap-1.5 rounded-2xl border p-1.5 backdrop-blur-xl"
+                className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border p-1.5 backdrop-blur-xl"
                 style={{
                   backgroundColor: "var(--tab-track-bg)",
                   borderColor: "var(--tab-track-border)",
@@ -780,28 +781,28 @@ export function AppHubClient({
                     </div>
                   </div>
 
-                  {otherItem ? (
-                    <div className="flex items-center justify-between gap-3 border-t border-[var(--inset-border)] pt-4">
-                      <div className="flex items-center gap-2.5 text-xs text-[var(--text-muted)]">
-                        <AppIcon
-                          name={otherItem.app.name}
-                          iconPath={otherItem.app.iconPath}
-                          sizeClass="h-6 w-6"
-                        />
-                        <span>
-                          Auch im Hub:{" "}
-                          <strong className="text-[var(--text-primary)]">
-                            {otherItem.app.name}
-                          </strong>
-                        </span>
+                  {otherItems.length > 0 ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--inset-border)] pt-4">
+                      <span className="text-xs font-medium text-[var(--text-muted)]">
+                        Auch im Hub:
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {otherItems.map((item) => (
+                          <button
+                            key={item.app.id}
+                            type="button"
+                            onClick={() => setSelectedAppId(item.app.id)}
+                            className="glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-85 cursor-pointer"
+                          >
+                            <AppIcon
+                              name={item.app.name}
+                              iconPath={item.app.iconPath}
+                              sizeClass="h-5 w-5"
+                            />
+                            <span>{item.app.name} →</span>
+                          </button>
+                        ))}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedAppId(otherItem.app.id)}
-                        className="text-xs font-semibold text-[var(--text-primary)] hover:underline cursor-pointer"
-                      >
-                        Zu {otherItem.app.name} →
-                      </button>
                     </div>
                   ) : null}
                 </div>

@@ -20,13 +20,13 @@ const siteOrigin = resolveSiteOrigin();
 export const metadata: Metadata = {
   title: "App-Hub — Android APK Downloads",
   description:
-    "Zentrale Download-Seite für meine Android-Apps AniPulse und Aufgabenliste – direkte, fest signierte APKs, Update-Highlights und Features.",
+    "Zentrale Download-Seite für meine Android-Apps AniPulse, Aufgabenliste und Nova Vanguard – direkte, fest signierte APKs, Update-Highlights und Features.",
   metadataBase: siteOrigin ? new URL(siteOrigin) : undefined,
   applicationName: "App-Hub",
   openGraph: {
     title: "App-Hub — Android APK Downloads",
     description:
-      "Aktuelle, fest signierte Android-APKs für AniPulse und Aufgabenliste direkt herunterladen.",
+      "Aktuelle, fest signierte Android-APKs für AniPulse, Aufgabenliste und Nova Vanguard direkt herunterladen.",
     type: "website",
     locale: "de_DE",
   },
