@@ -14,6 +14,12 @@ const GERMAN_DATE_FORMATTER = new Intl.DateTimeFormat("de-DE", {
   timeZone: "Europe/Berlin",
 });
 
+const GERMAN_SHORT_DATE_FORMATTER = new Intl.DateTimeFormat("de-DE", {
+  day: "2-digit",
+  month: "short",
+  timeZone: "Europe/Berlin",
+});
+
 const GERMAN_MB_FORMATTER = new Intl.NumberFormat("de-DE", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -138,6 +144,15 @@ export function formatGermanDate(
   const timestamp = Date.parse(isoString);
   if (!Number.isFinite(timestamp)) return null;
   return GERMAN_DATE_FORMATTER.format(new Date(timestamp));
+}
+
+export function formatGermanShortDate(
+  isoString: string | null | undefined,
+): string | null {
+  if (!isoString) return null;
+  const timestamp = Date.parse(isoString);
+  if (!Number.isFinite(timestamp)) return null;
+  return GERMAN_SHORT_DATE_FORMATTER.format(new Date(timestamp));
 }
 
 export function formatFileSizeMb(

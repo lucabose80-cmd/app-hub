@@ -3,50 +3,45 @@ const INSTALL_STEPS = [
     step: "1",
     title: ".apk herunterladen & öffnen",
     detail:
-      "Tippe bei deiner App auf „APK herunterladen“ und öffne die heruntergeladene Datei in der Benachrichtigungsleiste oder im Download-Ordner.",
+      "Tippe auf „APK herunterladen“ und öffne die heruntergeladene Datei direkt über die Benachrichtigung oder den Download-Ordner.",
   },
   {
     step: "2",
-    title: "Falls gefragt, „Aus dieser Quelle zulassen“ aktivieren",
+    title: "„Aus dieser Quelle zulassen“",
     detail:
-      "Android fragt beim ersten Sideload aus dem Browser einmalig nach dieser Berechtigung. Danach einfach zurück tippen.",
+      "Falls Android beim ersten Sideload aus dem Browser fragt, die Berechtigung einmalig aktivieren und kurz zurück tippen.",
   },
   {
     step: "3",
-    title: "Installieren",
+    title: "Installieren (ohne Datenverlust)",
     detail:
-      "Updates können dank fester Signatur einfach drüberinstalliert werden, ohne Datenverlust oder erneutes Einloggen.",
+      "Updates bügeln dank fester Signatur nahtlos über bestehende Apps — Daten & Login bleiben erhalten.",
   },
 ] as const;
 
 export function InstallGuide() {
   return (
-    <section id="installation" aria-labelledby="install-heading" className="mt-10">
+    <section id="installation" aria-labelledby="install-heading">
       <h2 id="install-heading" className="sr-only">
         Installations-Hinweis für Android
       </h2>
-      <details className="disclosure hc-surface rounded-3xl border border-white/[0.08] bg-[#111318]">
-        <summary className="disclosure-summary px-6 py-5 text-base font-semibold tracking-tight text-zinc-100 select-none hover:text-white sm:px-8">
-          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span>Installations-Hinweis (Android)</span>
-            <span className="text-sm font-normal text-zinc-400">
-              In 3 Schritten installiert &amp; nahtlos aktualisiert
-            </span>
-          </span>
+      <details className="disclosure glass-card rounded-2xl">
+        <summary className="disclosure-summary px-5 py-4 text-sm font-semibold tracking-tight text-[var(--text-primary)] select-none sm:px-6">
+          <span>Installations-Hinweis (Android · 3 Schritte)</span>
         </summary>
 
-        <div className="border-t border-white/[0.06] px-6 py-6 sm:px-8">
-          <ol className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="border-t border-[var(--inset-border)] px-5 py-5 sm:px-6">
+          <ol className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
             {INSTALL_STEPS.map((item) => (
-              <li key={item.step} className="flex items-start gap-3.5">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] font-mono text-xs font-semibold text-zinc-100">
+              <li key={item.step} className="flex items-start gap-3">
+                <span className="glass-pill flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold">
                   {item.step}
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-zinc-100">
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
                     {item.title}
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-zinc-400">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
                     {item.detail}
                   </p>
                 </div>

@@ -77,7 +77,7 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
   return (
     <aside
       aria-label={`Update-Hinweis für ${targetApp.name}`}
-      className={`mb-8 rounded-3xl border p-5 sm:p-6 ${accent.bannerRing}`}
+      className={`glass-card rounded-[26px] border p-5 sm:p-6 ${accent.bannerBox}`}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
@@ -87,14 +87,14 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
               alt={`${targetApp.name} App-Icon`}
               width={48}
               height={48}
-              className="h-12 w-12 shrink-0 rounded-2xl object-cover ring-1 ring-white/15"
+              className="h-12 w-12 shrink-0 rounded-2xl object-cover shadow-sm"
             />
           ) : null}
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               {isUpToDate ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent-emerald)]">
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Du nutzt bereits die neueste Version</span>
                 </span>
@@ -108,27 +108,32 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
               )}
             </div>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-base font-semibold text-zinc-50">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
               <span>{targetApp.name}</span>
               {currentLabel && targetApp.version ? (
-                <span className="inline-flex items-center gap-1.5 font-mono text-sm font-medium text-zinc-200">
-                  <span className="text-zinc-400">{currentLabel}</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 font-mono text-sm font-medium text-[var(--text-secondary)]">
+                  <span className="text-[var(--text-muted)]">
+                    {currentLabel}
+                  </span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                    aria-hidden="true"
+                  />
                   <span>{targetApp.version}</span>
                 </span>
               ) : targetApp.version ? (
-                <span className="font-mono text-sm font-medium text-zinc-200">
+                <span className="font-mono text-sm font-medium text-[var(--text-secondary)]">
                   {targetApp.version}
                 </span>
               ) : null}
               {targetApp.sizeLabel ? (
-                <span className="font-mono text-xs text-zinc-400">
+                <span className="font-mono text-xs text-[var(--text-muted)]">
                   ({targetApp.sizeLabel})
                 </span>
               ) : null}
             </div>
 
-            <p className="mt-1 text-sm text-zinc-300">
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Einfach drüberinstallieren – Daten &amp; Login bleiben dank fester
               Signatur vollständig erhalten.
             </p>
@@ -139,13 +144,11 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
           <a
             href={targetApp.downloadUrl}
             download={targetApp.assetName}
-            className={`hc-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${accent.primaryBtn}`}
+            className={`hc-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${accent.primaryBtn}`}
           >
             <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              {isUpToDate
-                ? "APK erneut laden"
-                : "Neueste APK direkt laden"}
+              {isUpToDate ? "APK erneut laden" : "Neueste APK direkt laden"}
             </span>
           </a>
 
@@ -153,7 +156,7 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
             type="button"
             aria-label="Update-Hinweis ausblenden"
             onClick={() => setDismissedKey(queryKey)}
-            className="hc-btn inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-zinc-300 transition-colors hover:bg-white/[0.1] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-300 cursor-pointer"
+            className="hc-btn glass-pill inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

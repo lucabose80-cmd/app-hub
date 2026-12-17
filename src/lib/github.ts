@@ -7,6 +7,7 @@ import {
   extractVersionCode,
   formatFileSizeMb,
   formatGermanDate,
+  formatGermanShortDate,
   pickLatestIsoDate,
 } from "@/lib/version";
 
@@ -32,6 +33,7 @@ export interface ReleaseData {
   versionCode: number | null;
   updatedAt: string | null;
   updatedAtFormatted: string | null;
+  updatedAtShortFormatted: string | null;
   sizeBytes: number | null;
   sizeLabel: string | null;
   downloadUrl: string;
@@ -53,6 +55,7 @@ function buildFallbackRelease(app: AppConfig): ReleaseData {
     versionCode: null,
     updatedAt: null,
     updatedAtFormatted: null,
+    updatedAtShortFormatted: null,
     sizeBytes: null,
     sizeLabel: null,
     downloadUrl: app.directDownloadUrl,
@@ -162,6 +165,7 @@ export async function fetchAppRelease(app: AppConfig): Promise<ReleaseData> {
       versionCode: extractVersionCode(releaseBody),
       updatedAt,
       updatedAtFormatted: formatGermanDate(updatedAt),
+      updatedAtShortFormatted: formatGermanShortDate(updatedAt),
       sizeBytes,
       sizeLabel: formatFileSizeMb(sizeBytes),
       downloadUrl: ensureSafeGitHubUrl(

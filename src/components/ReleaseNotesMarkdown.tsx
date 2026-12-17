@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 interface ReleaseNotesMarkdownProps {
   body: string | null;
+  bulletClassName?: string;
 }
 
 function renderInlineFormatting(text: string): ReactNode[] {
@@ -9,7 +10,10 @@ function renderInlineFormatting(text: string): ReactNode[] {
   return tokens.map((token, index) => {
     if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
       return (
-        <strong key={index} className="font-semibold text-zinc-100">
+        <strong
+          key={index}
+          className="font-semibold text-[var(--text-primary)]"
+        >
           {token.slice(2, -2)}
         </strong>
       );
@@ -18,7 +22,7 @@ function renderInlineFormatting(text: string): ReactNode[] {
       return (
         <code
           key={index}
-          className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[0.85em] text-zinc-200"
+          className="glass-pill rounded px-1.5 py-0.5 font-mono text-[0.85em]"
         >
           {token.slice(1, -1)}
         </code>
@@ -28,12 +32,15 @@ function renderInlineFormatting(text: string): ReactNode[] {
   });
 }
 
-export function ReleaseNotesMarkdown({ body }: ReleaseNotesMarkdownProps) {
+export function ReleaseNotesMarkdown({
+  body,
+  bulletClassName = "text-[var(--text-muted)]",
+}: ReleaseNotesMarkdownProps) {
   if (!body || body.trim().length === 0) {
     return (
-      <p className="text-sm text-zinc-400">
-        Keine detaillierten Release-Notes hinterlegt — der direkte APK-Download
-        über GitHub Releases ist aktiv.
+      <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+        Aktuellster fest signierter APK-Build — direkt über eine bestehende
+        Installation drüberinstallierbar, ohne Datenverlust.
       </p>
     );
   }
@@ -47,10 +54,15 @@ export function ReleaseNotesMarkdown({ body }: ReleaseNotesMarkdownProps) {
     blocks.push(
       <ul
         key={`list-${keySuffix}`}
-        className="space-y-1.5 pl-4 text-sm leading-relaxed text-zinc-300 list-disc marker:text-zinc-500"
+        className="space-y-1.5 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]"
       >
         {listItems.map((item, idx) => (
-          <li key={idx}>{renderInlineFormatting(item)}</li>
+          <li key={idx} className="flex items-start gap-2">
+            <span className={`font-bold shrink-0 ${bulletClassName}`} aria-hidden="true">
+              •
+            </span>
+            <span>{renderInlineFormatting(item)}</span>
+          </li>
         ))}
       </ul>,
     );
@@ -72,7 +84,10 @@ export function ReleaseNotesMarkdown({ body }: ReleaseNotesMarkdownProps) {
     flushList(index);
     const cleanedHeading = line.replace(/^#{1,4}\s+/, "");
     blocks.push(
-      <p key={`p-${index}`} className="text-sm leading-relaxed text-zinc-300">
+      <p
+        key={`p-${index}`}
+        className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]"
+      >
         {renderInlineFormatting(cleanedHeading)}
       </p>,
     );
@@ -80,5 +95,5 @@ export function ReleaseNotesMarkdown({ body }: ReleaseNotesMarkdownProps) {
 
   flushList(lines.length);
 
-  return <div className="space-y-2.5">{blocks}</div>;
+  return <div className="space-y-2">{blocks}</div>;
 }

@@ -20,7 +20,7 @@ const siteOrigin = resolveSiteOrigin();
 export const metadata: Metadata = {
   title: "App-Hub — Android APK Downloads",
   description:
-    "Zentrale Download-Seite für meine Android-Apps AniPulse und Aufgabenliste – direkte, fest signierte APKs direkt aus GitHub Releases.",
+    "Zentrale Download-Seite für meine Android-Apps AniPulse und Aufgabenliste – direkte, fest signierte APKs, Update-Highlights und Features.",
   metadataBase: siteOrigin ? new URL(siteOrigin) : undefined,
   applicationName: "App-Hub",
   openGraph: {
@@ -33,17 +33,27 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090a0d",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eef3f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#080b11" },
+  ],
 };
+
+const COLOR_SCHEME_INIT_SCRIPT = `try{var s=localStorage.getItem("color-scheme");if(s==="dark"||s==="light"){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="de"
-      className={`${plusJakarta.variable} ${jetbrainsMono.variable} dark scroll-smooth h-full`}
+      className={`${plusJakarta.variable} ${jetbrainsMono.variable} scroll-smooth h-full`}
     >
-      <body className="min-h-full flex flex-col bg-[#090a0d] text-zinc-100 selection:bg-emerald-500/30 selection:text-zinc-50">
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script
+          dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_INIT_SCRIPT }}
+        />
+      </head>
+      <body className="min-h-full flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-emerald-500/30">
         {children}
       </body>
     </html>
