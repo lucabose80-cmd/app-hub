@@ -44,14 +44,14 @@ export const APPS: readonly AppConfig[] = [
     tagline: "Anime-, Manga- & Manhwa-Tracker",
     category: "Entertainment & Tracking",
     description:
-      "Dein zentraler Anime- & Manga-Tracker mit persönlichem Release-Kalender, Community-Reviews, Offline-Modus, Push-Benachrichtigungen und nativen Android-Widgets.",
+      "Dein zentraler Anime-, Manga- & Manhwa-Tracker mit Release-Kalender, automatischer Break-/Hiatus-Erkennung, Community-Reviews, Offline-Modus und 4 nativen Android-Widgets.",
     features: [
       "Anime-, Manga- & Manhwa-Bibliothek mit Fortschritts-Tracking",
-      "Persönlicher Release-Kalender für neue Episoden & Kapitel",
+      "Persönlicher Release-Kalender & automatische Break-/Hiatus-Erkennung",
       "Community-Reviews, Feed & detaillierte Bewertungen",
-      "100 % Offline-Modus für Bibliothek & Watchlists",
-      "Push-Benachrichtigungen bei neuen Releases",
-      "Android Homescreen-Widgets & feste Signatur für Updates",
+      "Offline-Modus & Release-Benachrichtigungen mit gecachten Covern",
+      "4 native Android Homescreen-Widgets (Releases, Reviews, Catchup & Cockpit)",
+      "Automatische OTA-Updates & direkte APK-Updates mit fester Signatur",
     ],
     githubRepo: "lucabose80-cmd/AniTracker",
     releaseTag: "android-latest",
@@ -62,22 +62,22 @@ export const APPS: readonly AppConfig[] = [
     iconPath: "/icons/anipulse.png",
     // Optional: Web-Version (kann bei Bedarf angepasst oder entfernt werden)
     webUrl: "https://anitracker-delta.vercel.app",
-    minAndroid: "Android 8.0+",
+    minAndroid: "Android 7.0+",
   },
   {
     id: "aufgabenliste",
     name: "Aufgabenliste",
-    tagline: "Aufgaben, Gewohnheiten & Lesetracker",
+    tagline: "Aufgaben, Einkaufsliste & Lesetracker",
     category: "Produktivität & Lesen",
     description:
-      "Persönliche Aufgaben-, To-do- und Lesetracker-App für Android mit Homescreen-Widgets, Live-Lesetimer auf dem Sperrbildschirm und automatischen OTA-Updates.",
+      "Persönliche Aufgaben-, Einkaufs- und Lesetracker-App im Editorial-Paper-Design mit 6 Android Homescreen-Widgets, Vollbild-Wecker-Modus, „Im Laden“-Einkaufsmodus und automatischen OTA-Updates.",
     features: [
-      "Aufgaben, Kategorien & Einkaufsliste übersichtlich organisiert",
-      "Integrierter Buch- & Lesetracker mit Statistiken & Serien-Kalender",
-      "Lese-Timer Homescreen-Widget (Buch wechseln, Start/Pause & Speichern)",
+      "Aufgaben, Unteraufgaben & optionaler Vollbild-Wecker-Modus (+10 Min Schlummern)",
+      "„Im Laden“-Einkaufsmodus mit Stepper, Wake-Lock & Smart-Mengeneingabe",
+      "Buch- & Lesetracker mit Katalog-Regal, Verleih-Tracking & Freigabe-Link",
+      "6 Android Homescreen-Widgets inkl. Fokus-Widget (1-Tap-Abhaken) & Lese-Timer",
       "Lockscreen- & Statusleisten-Live-Timer ohne Musik-Unterbrechung",
-      "Kompaktes Aufgaben-Widget für offene To-dos auf einen Blick",
-      "100 % Offline-Start & automatische OTA-Updates über Vercel",
+      "100 % Offline-Start, automatische OTA-Updates & direkte APK-Updates",
     ],
     githubRepo: "lucabose80-cmd/Aufgabenliste",
     releaseTag: "android-latest",
@@ -88,7 +88,7 @@ export const APPS: readonly AppConfig[] = [
     iconPath: "/icons/aufgabenliste.png",
     // Optional: Web-Version (kann bei Bedarf angepasst oder entfernt werden)
     webUrl: "https://aufgabenliste-beta.vercel.app",
-    minAndroid: "Android 8.0+",
+    minAndroid: "Android 7.0+",
   },
 ] as const;
 
