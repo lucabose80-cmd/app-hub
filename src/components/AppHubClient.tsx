@@ -722,7 +722,13 @@ export function AppHubClient({
             </div>
 
             {/* DESKTOP (>=768px): Großzügige 2-/3-Spalten Spatial-Glass Karten */}
-            <div className="hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-3">
+            <div
+              className={`hidden gap-6 md:grid ${
+                items.length >= 3
+                  ? "md:grid-cols-2 lg:grid-cols-3"
+                  : "md:grid-cols-2"
+              }`}
+            >
               {items.map(({ app, release }) => {
                 const c = ACCENT_CLASSES[app.accent];
                 const locked = isAppLocked(app);
