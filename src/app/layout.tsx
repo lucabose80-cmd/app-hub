@@ -20,7 +20,7 @@ const siteOrigin = resolveSiteOrigin();
 export const metadata: Metadata = {
   title: "App-Hub — Android APK Downloads & Web-Apps",
   description:
-    "Zentrale Download-Seite für meine Apps AniPulse, Aufgabenliste, Kanji-Trainer und Bunpou-Trainer – direkte, fest signierte Android-APKs sowie Web-App-Adressen für iOS & Browser.",
+    "Zentrale Download-Seite für meine Apps AniPulse, Aufgabenliste, Kanji-Trainer, Bunpou-Trainer und Italiano-Trainer – direkte, fest signierte Android-APKs sowie Web-App-Adressen für iOS & Browser.",
   metadataBase: siteOrigin ? new URL(siteOrigin) : undefined,
   applicationName: "App-Hub",
   openGraph: {

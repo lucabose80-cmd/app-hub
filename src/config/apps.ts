@@ -140,6 +140,30 @@ export const APPS: readonly AppConfig[] = [
     webUrl: "https://bunpou-trainer.vercel.app",
     minAndroid: "Android 7.0+",
   },
+  {
+    id: "italiano-trainer",
+    name: "Italiano-Trainer",
+    tagline: "Italienisch A1–B1, Kaffeebar & Smalltalk",
+    category: "Sprachen & Lernen",
+    description:
+      "Moderne Italienisch-Lern-App auf Deutsch mit Schwerpunkt Kaffeebar-Bestellungen, Smalltalk (Lei/tu), Grammatik, it-IT Sprachausgabe, Offline-Modus und Firebase Cloud-Sync.",
+    features: [
+      "12 Module (A1 → B1): Alltag, Kaffeebar, Smalltalk & Grammatik",
+      "Bestell- & Hör-Simulator (it-IT TTS langsam/normal) mit eigener Speisekarte",
+      "Reaktions- & Smalltalk-Trainer (Auswahl, Satz-Puzzle, Tippen) inkl. Lei/tu",
+      "Tages-Mix mit SRS, Tagesziel, Streak & Aufgabenliste-Sync-Code",
+      "100 % Offline-Start, Firebase Cloud-Sync & automatische OTA-/APK-Updates",
+    ],
+    githubRepo: "lucabose80-cmd/Italiano-Trainer",
+    releaseTag: "android-latest",
+    assetName: "Italiano-Trainer.apk",
+    directDownloadUrl:
+      "https://github.com/lucabose80-cmd/Italiano-Trainer/releases/download/android-latest/Italiano-Trainer.apk",
+    accent: "amber",
+    iconPath: "/icons/italiano-trainer.png",
+    webUrl: "https://italiano-trainer-liart.vercel.app",
+    minAndroid: "Android 7.0+",
+  },
 ] as const;
 
 const APPS_BY_ID = new Map<string, AppConfig>(
