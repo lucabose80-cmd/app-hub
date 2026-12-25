@@ -90,6 +90,56 @@ export const APPS: readonly AppConfig[] = [
     webUrl: "https://aufgabenliste-beta.vercel.app",
     minAndroid: "Android 7.0+",
   },
+  {
+    id: "kanji-trainer",
+    name: "Kanji-Trainer",
+    tagline: "JLPT N5 & N4 Kanji mit Zeichen-Pad & Sync",
+    category: "Sprachen & Lernen",
+    description:
+      "Strukturierter JLPT N5 & N4 Kanji-Trainer mit 160 Kanji, Zeichen-Pad, abwechslungsreichem Quiz-Mix, Offline-Modus und Live-Kanji-Sync zum Bunpou-Trainer.",
+    features: [
+      "160 JLPT N5 & N4 Kanji mit Bedeutung, On-/Kun-Lesung & Eselsbrücken",
+      "Interaktives Zeichen-Pad zum freien Strich-Üben mit optionaler Vorlage",
+      "Abwechslungsreiche Trainings- & Quiz-Sessions inkl. Nachschlage-Bibliothek",
+      "Live-Kanji-Sync zum Bunpou-Trainer über gemeinsames Firebase-Konto",
+      "Romaji → Kana Eingabe & klares Hell-/Dunkel-Design",
+      "100 % Offline-Start, automatische OTA-Updates & direkte APK-Updates",
+    ],
+    githubRepo: "lucabose80-cmd/Kanji-Trainer",
+    releaseTag: "android-latest",
+    assetName: "Kanji-Trainer.apk",
+    directDownloadUrl:
+      "https://github.com/lucabose80-cmd/Kanji-Trainer/releases/download/android-latest/Kanji-Trainer.apk",
+    accent: "blue",
+    iconPath: "/icons/kanji-trainer.png",
+    webUrl: "https://kanji-trainer-fawn.vercel.app",
+    minAndroid: "Android 7.0+",
+  },
+  {
+    id: "bunpou-trainer",
+    name: "Bunpou-Trainer",
+    tagline: "Japanisch-Grammatik für JLPT N5 & N4",
+    category: "Sprachen & Lernen",
+    description:
+      "Abwechslungsreicher Japanisch-Grammatik-Trainer für JLPT N5 & N4 mit 40 Strukturen, 5 Übungstypen, aktivem Schreiben, Romaji-Konverter und Kanji-Sync.",
+    features: [
+      "40 JLPT N5 & N4 Grammatik-Strukturen mit 160 abwechslungsreichen Aufgaben",
+      "5 Übungstypen: Lückentext, Aktiv schreiben, Satz-Puzzle, Fehler-Detektiv & Mini-Dialoge",
+      "Live-Kanji-Sync: Gelernte Kanji aus dem Kanji-Trainer erscheinen ohne Furigana",
+      "Integrierter Romaji → Hiragana Konverter & umschaltbare Furigana",
+      "Grammatik-Bibliothek mit Erklärungen, Beispielsätzen & Tipp-Hilfen",
+      "100 % Offline-Start, automatische OTA-Updates & direkte APK-Updates",
+    ],
+    githubRepo: "lucabose80-cmd/Bunpou-Trainer",
+    releaseTag: "android-latest",
+    assetName: "Bunpou-Trainer.apk",
+    directDownloadUrl:
+      "https://github.com/lucabose80-cmd/Bunpou-Trainer/releases/download/android-latest/Bunpou-Trainer.apk",
+    accent: "rose",
+    iconPath: "/icons/bunpou-trainer.png",
+    webUrl: "https://bunpou-trainer.vercel.app",
+    minAndroid: "Android 7.0+",
+  },
 ] as const;
 
 const APPS_BY_ID = new Map<string, AppConfig>(

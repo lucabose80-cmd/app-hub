@@ -724,7 +724,7 @@ export function AppHubClient({
             {/* DESKTOP (>=768px): Großzügige 2-/3-Spalten Spatial-Glass Karten */}
             <div
               className={`hidden gap-6 md:grid ${
-                items.length >= 3
+                items.length === 3 || items.length >= 5
                   ? "md:grid-cols-2 lg:grid-cols-3"
                   : "md:grid-cols-2"
               }`}
