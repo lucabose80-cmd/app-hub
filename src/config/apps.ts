@@ -84,7 +84,7 @@ export const APPS: readonly AppConfig[] = [
     assetName: "Aufgabenliste.apk",
     directDownloadUrl:
       "https://github.com/lucabose80-cmd/Aufgabenliste/releases/download/android-latest/Aufgabenliste.apk",
-    accent: "blue",
+    accent: "amber",
     iconPath: "/icons/aufgabenliste.png",
     // Optional: Web-Version (kann bei Bedarf angepasst oder entfernt werden)
     webUrl: "https://aufgabenliste-beta.vercel.app",

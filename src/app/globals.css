@@ -32,13 +32,15 @@
 
   /* Ambient radial clouds */
   --glow-a: rgba(16, 185, 129, 0.17);
-  --glow-b: rgba(59, 130, 246, 0.18);
+  --glow-b: rgba(251, 191, 36, 0.14);
   --spot-emerald-a: rgba(16, 185, 129, 0.20);
   --spot-emerald-b: rgba(16, 185, 129, 0.07);
   --spot-blue-a: rgba(59, 130, 246, 0.22);
   --spot-blue-b: rgba(59, 130, 246, 0.07);
   --spot-cyan-a: rgba(34, 211, 238, 0.20);
   --spot-cyan-b: rgba(34, 211, 238, 0.07);
+  --spot-amber-a: rgba(251, 191, 36, 0.20);
+  --spot-amber-b: rgba(251, 191, 36, 0.07);
 
   /* Accent presets (Dark WCAG AA+) */
   --btn-emerald-bg: #10b981;
@@ -118,13 +120,15 @@
     --tab-idle-fg: #475569;
 
     --glow-a: rgba(16, 185, 129, 0.15);
-    --glow-b: rgba(59, 130, 246, 0.16);
+    --glow-b: rgba(217, 119, 6, 0.14);
     --spot-emerald-a: rgba(16, 185, 129, 0.17);
     --spot-emerald-b: rgba(16, 185, 129, 0.06);
     --spot-blue-a: rgba(59, 130, 246, 0.18);
     --spot-blue-b: rgba(59, 130, 246, 0.06);
     --spot-cyan-a: rgba(6, 182, 212, 0.18);
     --spot-cyan-b: rgba(6, 182, 212, 0.06);
+    --spot-amber-a: rgba(217, 119, 6, 0.17);
+    --spot-amber-b: rgba(217, 119, 6, 0.06);
 
     --btn-emerald-bg: #047857;
     --btn-emerald-fg: #ffffff;
@@ -201,13 +205,15 @@
     --tab-idle-fg: #475569;
 
     --glow-a: rgba(16, 185, 129, 0.15);
-    --glow-b: rgba(59, 130, 246, 0.16);
+    --glow-b: rgba(217, 119, 6, 0.14);
     --spot-emerald-a: rgba(16, 185, 129, 0.17);
     --spot-emerald-b: rgba(16, 185, 129, 0.06);
     --spot-blue-a: rgba(59, 130, 246, 0.18);
     --spot-blue-b: rgba(59, 130, 246, 0.06);
     --spot-cyan-a: rgba(6, 182, 212, 0.18);
     --spot-cyan-b: rgba(6, 182, 212, 0.06);
+    --spot-amber-a: rgba(217, 119, 6, 0.17);
+    --spot-amber-b: rgba(217, 119, 6, 0.06);
 
     --btn-emerald-bg: #047857;
     --btn-emerald-fg: #ffffff;
