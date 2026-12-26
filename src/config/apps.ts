@@ -148,8 +148,8 @@ export const APPS: readonly AppConfig[] = [
     description:
       "Moderne Italienisch-Lern-App auf Deutsch für A1 → B2 mit „Bei 0 starten“-Lernkarten, Schwerpunkt Kaffeebar-Bestellungen, Smalltalk (Lei/tu), Hör-/Lesetexten, Grammatik, it-IT Sprachausgabe, Offline-Modus und Firebase Cloud-Sync.",
     features: [
-      "24 Module (A1 → B2): 1.008 Vokabeln, 48 Grammatik-Module & 40 Verben",
-      "„Bei 0 starten“ (Teach-First): Neue Vokabeln & Regeln vor dem ersten Quiz lernen",
+      "25 Module (A1 → B2): Bausteine & Satzbau zuerst, 1.032 Vokabeln & 49 Grammatik-Module",
+      "„Bei 0 starten“ (Teach-First): Wort-für-Wort-Aufschlüsselung & natives Android it-IT TTS",
       "Bestell- & Hör-Simulator (it-IT TTS langsam/normal) mit eigener Speisekarte",
       "32 Dialoge (Lei/tu), 12 Hör-/Lesetexte (36 Fragen) & 20-Fragen-Stufen-Checks",
       "Tages-Mix mit SRS, Tagesziel, Streak & Aufgabenliste-Sync-Code",
