@@ -99,7 +99,7 @@ export const APPS: readonly AppConfig[] = [
       "Strukturierter JLPT N5 & N4 Kanji-Trainer mit Zeichen-Pad, 12 Mini-Lesetexten inkl. Verständnisprüfung & Bewertung, 5er-Sprint, 7-Tage-Rückblick, nativer Sprachausgabe und automatischem Cloud-Sync.",
     features: [
       "JLPT N5 & N4 Kanji mit Bedeutung, On-/Kun-Lesung, Eselsbrücken & N5/N4-Test",
-      "12 Mini-Lesetexte mit Verständnisabfrage, Bewertung & Live-Furigana",
+      "12 Mini-Lesetexte + Endlos-Generator mit Verständnisabfrage & Live-Furigana",
       "Interaktives Zeichen-Pad zum freien Strich-Üben mit optionaler Vorlage",
       "5er-Sprint, Schwächen üben, Fällig-Anzeige & 7-Tage-Rückblick",
       "Vollständiger Cloud-Fortschritts-Sync & Live-Kanji-Sync zum Bunpou-Trainer",
@@ -121,11 +121,11 @@ export const APPS: readonly AppConfig[] = [
     tagline: "Japanisch-Grammatik, Hören, Lesen & Konjugation",
     category: "Sprachen & Lernen",
     description:
-      "Abwechslungsreicher Japanisch-Trainer für JLPT N5 & N4 (~90 Strukturen) mit Hörverstehen ohne Text, 12 Lesetexten inkl. Verständnisprüfung, Konjugations-Trainer, Katakana-Alltagswörtern, nativer TTS und Cloud-Sync.",
+      "Abwechslungsreicher Japanisch-Trainer für JLPT N5 & N4 (~90 Strukturen) mit Hörverstehen & Lesetext-Generatoren, Konjugations-Trainer, Katakana-Alltagswörtern, nativer TTS und Cloud-Sync.",
     features: [
       "~90 JLPT N5 & N4 Grammatik-Strukturen mit 5 Übungstypen & N5/N4-Test",
-      "16 JLPT-Hör-Aufgaben (ohne Text, erst anhören → Frage beantworten)",
-      "12 Mini-Lesetexte mit Verständnisabfrage, Bewertung & Live-Kanji-Sync",
+      "16 JLPT-Hör-Aufgaben + Endlos-Generator (ohne Text, erst anhören)",
+      "12 Mini-Lesetexte + Endlos-Generator mit Verständnisabfrage & Live-Kanji-Sync",
       "Eigener Verb- & Adjektiv-Konjugations-Trainer (ます, て, ない, た, Potential, ば)",
       "5er-Sprint, Schwächen üben, Endlos-Sätze & 7-Tage-Rückblick",
       "100 % Offline-Start, Cloud-Fortschritts-Sync, Katakana-Wortschatz & OTA-/APK-Updates",
@@ -146,11 +146,11 @@ export const APPS: readonly AppConfig[] = [
     tagline: "Italienisch A1–B2: Hören, Lesen, Schreiben & Kaffeebar",
     category: "Sprachen & Lernen",
     description:
-      "Moderne Italienisch-Lern-App auf Deutsch (25 Module A1 → B2) mit Bausteinen & Satzbau, 18 Hör-Aufgaben, 12 Lesetexten, 9 Schreibaufgaben mit Auswertung, Vokabel-Manager, Kaffeebar-Simulator und Cloud-Sync.",
+      "Moderne Italienisch-Lern-App auf Deutsch (25 Module A1 → B2) mit Bausteinen & Satzbau, Endlos-Generatoren für Hören, Lesen & Schreiben, Vokabel-Manager, Kaffeebar-Simulator und Cloud-Sync.",
     features: [
-      "25 Module (A1 → B2): 1.032 Vokabeln, 49 Grammatik-Module & 20-Fragen-Stufen-Checks",
-      "18 Prüfungs-Hör-Aufgaben (A1–B1, ohne Text) + 9 Schreibaufgaben mit Musterlösung",
-      "12 Hör- & Lesetexte (36 Fragen) mit Verständnisabfrage, Bewertung & Vokabelhilfe",
+      "25 Module (A1 → B2): 1.070+ Vokabeln, 49 Grammatik-Module & Stufen-Checks",
+      "Hör-Aufgaben (A1–B1, ohne Text) & Schreibaufgaben jeweils inkl. Endlos-Generator",
+      "12 Hör- & Lesetexte + Endlos-Generator mit Verständnisabfrage & Bewertung",
       "Bestell- & Hör-Simulator (it-IT TTS langsam/normal) mit eigener Speisekarte",
       "Vokabel-Manager mit Suche, Filter, 1-Tap „Kann ich“, 5er-Sprint & 7-Tage-Rückblick",
       "100 % Offline-Start, Cloud-Fortschritts-Sync, gemeinsamer Tageswechsel & OTA-/APK-Updates",
