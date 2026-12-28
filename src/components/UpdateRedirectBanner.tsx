@@ -74,6 +74,7 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
       : null;
 
   const isUpToDate = updateStatus === false;
+  const isUpdateConfirmed = updateStatus === true;
 
   return (
     <aside
@@ -105,9 +106,11 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
-                    {targetApp.testProgramOnly
-                      ? `Testprogramm-Update für ${targetApp.name}`
-                      : `APK-Update für ${targetApp.name}`}
+                    {!isUpdateConfirmed
+                      ? `Aktuelle APK für ${targetApp.name}`
+                      : targetApp.testProgramOnly
+                        ? `Testprogramm-Update für ${targetApp.name}`
+                        : `APK-Update für ${targetApp.name}`}
                   </span>
                 </span>
               )}
@@ -120,7 +123,7 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
 
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
               <span>{targetApp.name}</span>
-              {currentLabel && targetApp.version ? (
+              {isUpdateConfirmed && currentLabel && targetApp.version ? (
                 <span className="inline-flex items-center gap-1.5 font-mono text-sm font-medium text-[var(--text-secondary)]">
                   <span className="text-[var(--text-muted)]">
                     {currentLabel}
@@ -133,7 +136,7 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
                 </span>
               ) : targetApp.version ? (
                 <span className="font-mono text-sm font-medium text-[var(--text-secondary)]">
-                  {targetApp.version}
+                  APK {targetApp.version}
                 </span>
               ) : null}
               {targetApp.sizeLabel ? (
@@ -142,6 +145,13 @@ export function UpdateRedirectBanner({ apps }: UpdateRedirectBannerProps) {
                 </span>
               ) : null}
             </div>
+
+            {updateStatus === null ? (
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                Ob deine installierte APK schon aktuell ist, lässt sich gerade
+                nicht prüfen.
+              </p>
+            ) : null}
 
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
               {targetApp.testProgramOnly
