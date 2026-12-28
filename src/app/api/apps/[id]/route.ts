@@ -75,6 +75,7 @@ export async function GET(
         category: app.category,
         minAndroid: app.minAndroid ?? null,
         latestVersion: release.version,
+        appVersion: release.appVersion,
         versionCode: release.versionCode,
         updatedAt: release.updatedAt,
         sizeBytes: release.sizeBytes,

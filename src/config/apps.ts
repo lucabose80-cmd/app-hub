@@ -29,6 +29,8 @@ export interface AppConfig {
   webUrl?: string;
   /** Optionale Mindest-Android-Version */
   minAndroid?: string;
+  /** Wenn true, ist der Release-Text auf GitHub ein fester Baustein ohne echte Neuerungen und wird im Hub nicht angezeigt. */
+  hasGenericReleaseNotes?: boolean;
   /** Wenn true, erscheint die App öffentlich ausgegraut ohne APK-Download; nur Weiterleitungen aus der APK (?update=1) schalten den Download im Testprogramm frei. */
   testProgramOnly?: boolean;
 }
@@ -88,6 +90,7 @@ export const APPS: readonly AppConfig[] = [
     iconPath: "/icons/aufgabenliste.png",
     // Optional: Web-Version (kann bei Bedarf angepasst oder entfernt werden)
     webUrl: "https://aufgabenliste-beta.vercel.app",
+    hasGenericReleaseNotes: true,
     minAndroid: "Android 7.0+",
   },
   {
@@ -98,7 +101,7 @@ export const APPS: readonly AppConfig[] = [
     description:
       "Strukturierter JLPT N5 & N4 Kanji-Trainer mit Zeichen-Pad, 12 Mini-Lesetexten inkl. Verständnisprüfung & Bewertung, 5er-Sprint, 7-Tage-Rückblick, nativer Sprachausgabe und automatischem Cloud-Sync.",
     features: [
-      "JLPT N5 & N4 Kanji mit Bedeutung, On-/Kun-Lesung, Eselsbrücken & N5/N4-Test",
+      "729 Kanji (N5, N4 & Stufe Zusatz) mit Bedeutung, On-/Kun-Lesung, Eselsbrücken & N5/N4-Test",
       "12 Mini-Lesetexte + Endlos-Generator mit Verständnisabfrage & Live-Furigana",
       "Interaktives Zeichen-Pad zum freien Strich-Üben mit optionaler Vorlage",
       "5er-Sprint, Schwächen üben, Fällig-Anzeige & 7-Tage-Rückblick",
@@ -113,6 +116,7 @@ export const APPS: readonly AppConfig[] = [
     accent: "blue",
     iconPath: "/icons/kanji-trainer.png",
     webUrl: "https://kanji-trainer-fawn.vercel.app",
+    hasGenericReleaseNotes: true,
     minAndroid: "Android 7.0+",
   },
   {
@@ -121,9 +125,9 @@ export const APPS: readonly AppConfig[] = [
     tagline: "Japanisch-Grammatik, Hören, Lesen & Konjugation",
     category: "Sprachen & Lernen",
     description:
-      "Abwechslungsreicher Japanisch-Trainer für JLPT N5 & N4 (~90 Strukturen) mit Hörverstehen & Lesetext-Generatoren, Konjugations-Trainer, Katakana-Alltagswörtern, nativer TTS und Cloud-Sync.",
+      "Abwechslungsreicher Japanisch-Trainer für JLPT N5 & N4 (119 Strukturen, 476 Aufgaben) mit Hörverstehen & Lesetext-Generatoren, Konjugations-Trainer, Katakana-Alltagswörtern, nativer TTS und Cloud-Sync.",
     features: [
-      "~90 JLPT N5 & N4 Grammatik-Strukturen mit 5 Übungstypen & N5/N4-Test",
+      "119 JLPT N5 & N4 Grammatik-Strukturen mit 476 Aufgaben in 5 Übungstypen & JLPT-Prüfungsbereich",
       "16 JLPT-Hör-Aufgaben + Endlos-Generator (ohne Text, erst anhören)",
       "12 Mini-Lesetexte + Endlos-Generator mit Verständnisabfrage & Live-Kanji-Sync",
       "Eigener Verb- & Adjektiv-Konjugations-Trainer (ます, て, ない, た, Potential, ば)",
@@ -138,6 +142,7 @@ export const APPS: readonly AppConfig[] = [
     accent: "rose",
     iconPath: "/icons/bunpou-trainer.png",
     webUrl: "https://bunpou-trainer.vercel.app",
+    hasGenericReleaseNotes: true,
     minAndroid: "Android 7.0+",
   },
   {
@@ -146,11 +151,11 @@ export const APPS: readonly AppConfig[] = [
     tagline: "Italienisch A1–B2: Hören, Lesen, Schreiben & Kaffeebar",
     category: "Sprachen & Lernen",
     description:
-      "Moderne Italienisch-Lern-App auf Deutsch (25 Module A1 → B2) mit Bausteinen & Satzbau, Endlos-Generatoren für Hören, Lesen & Schreiben, Vokabel-Manager, Kaffeebar-Simulator und Cloud-Sync.",
+      "Moderne Italienisch-Lern-App auf Deutsch (31 Module A1 → B2) mit Bausteinen & Satzbau, Endlos-Generatoren für Hören, Lesen & Schreiben, Vokabel-Manager, Kaffeebar-Simulator und Cloud-Sync.",
     features: [
-      "25 Module (A1 → B2): 1.070+ Vokabeln, 49 Grammatik-Module & Stufen-Checks",
-      "Hör-Aufgaben (A1–B1, ohne Text) & Schreibaufgaben jeweils inkl. Endlos-Generator",
-      "12 Hör- & Lesetexte + Endlos-Generator mit Verständnisabfrage & Bewertung",
+      "31 Module (A1 → B2): 2.240+ Vokabeln, 80 Grammatik-Karten & Prüfungssimulation A1–B1",
+      "40 Hör-Aufgaben (ohne Text) & 25 Schreibaufgaben jeweils inkl. Endlos-Generator",
+      "27 Lesetexte + Endlos-Generator mit Verständnisabfrage & Bewertung",
       "Bestell- & Hör-Simulator (it-IT TTS langsam/normal) mit eigener Speisekarte",
       "Vokabel-Manager mit Suche, Filter, 1-Tap „Kann ich“, 5er-Sprint & 7-Tage-Rückblick",
       "100 % Offline-Start, Cloud-Fortschritts-Sync, gemeinsamer Tageswechsel & OTA-/APK-Updates",
@@ -160,9 +165,10 @@ export const APPS: readonly AppConfig[] = [
     assetName: "Italiano-Trainer.apk",
     directDownloadUrl:
       "https://github.com/lucabose80-cmd/Italiano-Trainer/releases/download/android-latest/Italiano-Trainer.apk",
-    accent: "amber",
+    accent: "cyan",
     iconPath: "/icons/italiano-trainer.png",
     webUrl: "https://italiano-trainer-liart.vercel.app",
+    hasGenericReleaseNotes: true,
     minAndroid: "Android 7.0+",
   },
 ] as const;

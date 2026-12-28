@@ -16,19 +16,23 @@ import type { AppConfig } from "@/config/apps";
 import { ACCENT_CLASSES, type AccentClasses } from "@/lib/accents";
 import type { AppWithRelease, ReleaseData } from "@/lib/github";
 import { InstallGuide } from "@/components/InstallGuide";
-import { ReleaseNotesMarkdown } from "@/components/ReleaseNotesMarkdown";
+import { UpdateInfoBlock } from "@/components/UpdateInfoBlock";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   UpdateRedirectBanner,
   type BannerAppSummary,
 } from "@/components/UpdateRedirectBanner";
-
-type HubView = "grid" | "list" | "spotlight";
+import { useHubView } from "@/lib/use-hub-view";
 
 interface AppHubClientProps {
   items: AppWithRelease[];
   fetchedAtFormatted: string | null;
   currentYear: number;
+}
+
+/** App-Version wie in den Einstellungen der App; ohne Manifest die APK-Nummer. */
+function getDisplayVersion(release: ReleaseData): string | null {
+  return release.appVersion ?? release.version;
 }
 
 function getSafeWebUrl(webUrl?: string): { href: string; host: string } | null {
@@ -322,7 +326,7 @@ export function AppHubClient({
   fetchedAtFormatted,
   currentYear,
 }: AppHubClientProps) {
-  const [view, setView] = useState<HubView>("grid");
+  const [view, setView] = useHubView();
   const [selectedAppId, setSelectedAppId] = useState<string>(
     items[0]?.app.id ?? "anipulse",
   );
@@ -332,9 +336,7 @@ export function AppHubClient({
 
   const activeItem =
     items.find((item) => item.app.id === selectedAppId) ?? items[0];
-  const otherItems = items.filter(
-    (item) => item.app.id !== activeItem?.app.id,
-  );
+  const otherItems = items.filter((item) => item.app.id !== activeItem?.app.id);
 
   const validIds = useMemo(() => items.map((item) => item.app.id), [items]);
 
@@ -450,8 +452,8 @@ export function AppHubClient({
             Direkte Android-APKs, immer aktuell.
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-            Alle eigenen Apps an einem Ort — direkte Android-APKs mit einem
-            Tipp sowie Web-Adressen für iOS &amp; Browser.
+            Alle eigenen Apps an einem Ort — direkte Android-APKs mit einem Tipp
+            sowie Web-Adressen für iOS &amp; Browser.
           </p>
         </section>
 
@@ -516,14 +518,14 @@ export function AppHubClient({
                             </span>
                           ) : (
                             <span className="glass-pill rounded-full px-2 py-0.5 font-mono text-xs font-semibold">
-                              {release.version ?? "APK"}
+                              {getDisplayVersion(release) ?? "APK"}
                             </span>
                           )}
                         </div>
 
                         <div>
                           <h2
-                            className={`truncate text-base font-semibold tracking-tight ${
+                            className={`text-sm font-semibold tracking-tight min-[360px]:text-base ${
                               locked
                                 ? "text-[var(--text-secondary)]"
                                 : "text-[var(--text-primary)]"
@@ -598,7 +600,7 @@ export function AppHubClient({
                     />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate text-lg font-semibold text-[var(--text-primary)]">
+                        <h3 className="text-lg font-semibold text-[var(--text-primary)]">
                           {activeItem.app.name}
                         </h3>
                         {activeLocked ? (
@@ -611,11 +613,11 @@ export function AppHubClient({
                           </span>
                         ) : (
                           <>
-                            {activeItem.release.version ? (
+                            {getDisplayVersion(activeItem.release) ? (
                               <span
                                 className={`font-mono text-xs font-semibold ${activeColors.accentText}`}
                               >
-                                {activeItem.release.version}
+                                {getDisplayVersion(activeItem.release)}
                               </span>
                             ) : null}
                             {activeUnlockedTest ? (
@@ -626,7 +628,7 @@ export function AppHubClient({
                           </>
                         )}
                       </div>
-                      <p className="truncate text-xs text-[var(--text-muted)]">
+                      <p className="text-xs text-[var(--text-muted)]">
                         {activeItem.app.tagline}
                       </p>
                     </div>
@@ -659,7 +661,9 @@ export function AppHubClient({
                       className="h-3.5 w-3.5 shrink-0"
                       aria-hidden="true"
                     />
-                    <span>Direkt-Download (Offline-Fallback aktiv)</span>
+                    <span>
+                      Version gerade nicht abrufbar, Download geht trotzdem
+                    </span>
                   </div>
                 ) : null}
 
@@ -669,31 +673,13 @@ export function AppHubClient({
                   isLocked={activeLocked}
                 />
 
-                <div
-                  className={
-                    activeLocked
-                      ? "glass-inset space-y-2 rounded-2xl p-3.5"
-                      : `space-y-2 rounded-2xl border p-3.5 ${activeColors.updateBox}`
-                  }
-                >
-                  <p
-                    className={`text-xs font-semibold uppercase tracking-wider ${
-                      activeLocked
-                        ? "text-[var(--text-muted)]"
-                        : activeColors.accentText
-                    }`}
-                  >
-                    Was bringt das Update?
-                  </p>
-                  <ReleaseNotesMarkdown
-                    body={activeItem.release.releaseNotes}
-                    bulletClassName={
-                      activeLocked
-                        ? "text-[var(--text-muted)]"
-                        : activeColors.accentText
-                    }
-                  />
-                </div>
+                <UpdateInfoBlock
+                  app={activeItem.app}
+                  release={activeItem.release}
+                  accentClasses={activeColors}
+                  isLocked={activeLocked}
+                  className="space-y-2 p-3.5"
+                />
 
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -747,9 +733,7 @@ export function AppHubClient({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span
                             className={`text-xs font-semibold uppercase tracking-wider ${
-                              locked
-                                ? "text-[var(--text-muted)]"
-                                : c.accentText
+                              locked ? "text-[var(--text-muted)]" : c.accentText
                             }`}
                           >
                             {app.category}
@@ -771,7 +755,7 @@ export function AppHubClient({
                                 </span>
                               ) : null}
                               <span className="glass-pill rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold">
-                                {release.version ?? "APK"}
+                                {getDisplayVersion(release) ?? "APK"}
                               </span>
                             </div>
                           )}
@@ -801,7 +785,10 @@ export function AppHubClient({
                             className="h-3.5 w-3.5 shrink-0"
                             aria-hidden="true"
                           />
-                          <span>Direkt-Download (Offline-Fallback aktiv)</span>
+                          <span>
+                            Version gerade nicht abrufbar, Download geht
+                            trotzdem
+                          </span>
                         </div>
                       ) : null}
 
@@ -811,7 +798,7 @@ export function AppHubClient({
                             Version
                           </dt>
                           <dd className="mt-0.5 truncate font-mono text-xs xl:text-sm font-semibold text-[var(--text-primary)]">
-                            {release.version ?? "Aktuell"}
+                            {getDisplayVersion(release) ?? "Unbekannt"}
                           </dd>
                         </div>
                         <div className="min-w-0">
@@ -819,7 +806,7 @@ export function AppHubClient({
                             Aktualisiert
                           </dt>
                           <dd className="mt-0.5 font-mono text-xs xl:text-sm font-semibold text-[var(--text-primary)]">
-                            {release.updatedAtFormatted ?? "Aktuell"}
+                            {release.updatedAtFormatted ?? "Unbekannt"}
                           </dd>
                         </div>
                         <div className="min-w-0">
@@ -827,7 +814,7 @@ export function AppHubClient({
                             Größe
                           </dt>
                           <dd className="mt-0.5 truncate font-mono text-xs xl:text-sm font-semibold text-[var(--text-primary)]">
-                            {release.sizeLabel ?? "APK"}
+                            {release.sizeLabel ?? "Unbekannt"}
                           </dd>
                         </div>
                       </dl>
@@ -848,27 +835,13 @@ export function AppHubClient({
                         />
                       </div>
 
-                      <div
-                        className={
-                          locked
-                            ? "glass-inset space-y-2 rounded-2xl p-4"
-                            : `space-y-2 rounded-2xl border p-4 ${c.updateBox}`
-                        }
-                      >
-                        <p
-                          className={`text-xs font-semibold uppercase tracking-wider ${
-                            locked ? "text-[var(--text-muted)]" : c.accentText
-                          }`}
-                        >
-                          Was bringt das Update?
-                        </p>
-                        <ReleaseNotesMarkdown
-                          body={release.releaseNotes}
-                          bulletClassName={
-                            locked ? "text-[var(--text-muted)]" : c.accentText
-                          }
-                        />
-                      </div>
+                      <UpdateInfoBlock
+                        app={app}
+                        release={release}
+                        accentClasses={c}
+                        isLocked={locked}
+                        className="space-y-2 p-4"
+                      />
 
                       <div className="space-y-2.5">
                         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -950,7 +923,7 @@ export function AppHubClient({
 
                         <div className="flex flex-wrap gap-2 font-mono text-xs">
                           <span className="glass-pill rounded-full px-2.5 py-1">
-                            {release.version ?? "Aktuell"}
+                            {getDisplayVersion(release) ?? "Version unbekannt"}
                           </span>
                           {release.updatedAtFormatted ? (
                             <span className="glass-pill rounded-full px-2.5 py-1">
@@ -997,28 +970,13 @@ export function AppHubClient({
                     </div>
 
                     <div className="space-y-5 lg:col-span-8">
-                      <div
-                        className={
-                          locked
-                            ? "glass-inset space-y-2 rounded-2xl p-4"
-                            : `space-y-2 rounded-2xl border p-4 ${c.updateBox}`
-                        }
-                      >
-                        <p
-                          className={`text-xs font-semibold uppercase tracking-wider ${
-                            locked ? "text-[var(--text-muted)]" : c.accentText
-                          }`}
-                        >
-                          Was bringt das Update
-                          {release.version ? ` (${release.version})` : ""}?
-                        </p>
-                        <ReleaseNotesMarkdown
-                          body={release.releaseNotes}
-                          bulletClassName={
-                            locked ? "text-[var(--text-muted)]" : c.accentText
-                          }
-                        />
-                      </div>
+                      <UpdateInfoBlock
+                        app={app}
+                        release={release}
+                        accentClasses={c}
+                        isLocked={locked}
+                        className="space-y-2 p-4"
+                      />
 
                       <div className="space-y-2.5">
                         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -1098,9 +1056,9 @@ export function AppHubClient({
                           className="h-3 w-3 shrink-0 opacity-75"
                           aria-hidden="true"
                         />
-                      ) : release.version ? (
+                      ) : getDisplayVersion(release) ? (
                         <span className="font-mono text-xs opacity-75">
-                          {release.version}
+                          {getDisplayVersion(release)}
                         </span>
                       ) : null}
                     </button>
@@ -1167,7 +1125,7 @@ export function AppHubClient({
                         Version
                       </dt>
                       <dd className="mt-0.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
-                        {activeItem.release.version ?? "Aktuell"}
+                        {getDisplayVersion(activeItem.release) ?? "Unbekannt"}
                       </dd>
                     </div>
                     <div>
@@ -1176,7 +1134,7 @@ export function AppHubClient({
                       </dt>
                       <dd className="mt-0.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
                         {activeItem.release.updatedAtShortFormatted ??
-                          "Aktuell"}
+                          "Unbekannt"}
                       </dd>
                     </div>
                     <div>
@@ -1184,7 +1142,7 @@ export function AppHubClient({
                         Größe
                       </dt>
                       <dd className="mt-0.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
-                        {activeItem.release.sizeLabel ?? "Direkt-APK"}
+                        {activeItem.release.sizeLabel ?? "Unbekannt"}
                       </dd>
                     </div>
                   </dl>
@@ -1209,35 +1167,13 @@ export function AppHubClient({
 
                 <div className="flex flex-col justify-between gap-5 lg:col-span-7">
                   <div className="space-y-5">
-                    <div
-                      className={
-                        activeLocked
-                          ? "glass-inset space-y-2.5 rounded-2xl p-5"
-                          : `space-y-2.5 rounded-2xl border p-5 ${activeColors.updateBox}`
-                      }
-                    >
-                      <p
-                        className={`text-xs font-semibold uppercase tracking-wider ${
-                          activeLocked
-                            ? "text-[var(--text-muted)]"
-                            : activeColors.accentText
-                        }`}
-                      >
-                        Was bringt das Update
-                        {activeItem.release.version
-                          ? ` (${activeItem.release.version})`
-                          : ""}
-                        ?
-                      </p>
-                      <ReleaseNotesMarkdown
-                        body={activeItem.release.releaseNotes}
-                        bulletClassName={
-                          activeLocked
-                            ? "text-[var(--text-muted)]"
-                            : activeColors.accentText
-                        }
-                      />
-                    </div>
+                    <UpdateInfoBlock
+                      app={activeItem.app}
+                      release={activeItem.release}
+                      accentClasses={activeColors}
+                      isLocked={activeLocked}
+                      className="space-y-2.5 p-5"
+                    />
 
                     <div className="space-y-3">
                       <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">

@@ -9,6 +9,7 @@ import {
   formatGermanDate,
   formatGermanShortDate,
   pickLatestIsoDate,
+  sanitizeCurrentVersion,
 } from "@/lib/version";
 
 interface GitHubReleaseAsset {
@@ -29,7 +30,12 @@ interface GitHubReleaseResponse {
 }
 
 export interface ReleaseData {
+  /** Version des APK-Builds, z. B. "v1.1.9" */
   version: string | null;
+  /** Version der App-Inhalte, die auch in den Einstellungen der App steht */
+  appVersion: string | null;
+  /** Neuerungen der aktuellen App-Version, falls die App sie mitliefert */
+  changes: string[];
   versionCode: number | null;
   updatedAt: string | null;
   updatedAtFormatted: string | null;
@@ -49,8 +55,48 @@ export interface AppWithRelease {
   release: ReleaseData;
 }
 
-function buildFallbackRelease(app: AppConfig): ReleaseData {
+interface AppManifest {
+  appVersion: string | null;
+  changes: string[];
+}
+
+const EMPTY_MANIFEST: AppManifest = { appVersion: null, changes: [] };
+
+/** Liest App-Version und Neuerungen aus dem Update-Manifest der Web-App. */
+async function fetchAppManifest(app: AppConfig): Promise<AppManifest> {
+  if (!app.webUrl) return EMPTY_MANIFEST;
+  try {
+    const response = await fetch(new URL("/ota-manifest.json", app.webUrl), {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) return EMPTY_MANIFEST;
+    const payload = (await response.json()) as {
+      appVersion?: unknown;
+      changes?: unknown;
+    };
+    return {
+      appVersion:
+        typeof payload.appVersion === "string"
+          ? sanitizeCurrentVersion(payload.appVersion)
+          : null,
+      changes: Array.isArray(payload.changes)
+        ? payload.changes
+            .filter((item): item is string => typeof item === "string")
+            .slice(0, 12)
+        : [],
+    };
+  } catch {
+    return EMPTY_MANIFEST;
+  }
+}
+
+function buildFallbackRelease(
+  app: AppConfig,
+  manifest: AppManifest,
+): ReleaseData {
   return {
+    ...manifest,
     version: null,
     versionCode: null,
     updatedAt: null,
@@ -120,6 +166,7 @@ export async function fetchAppRelease(app: AppConfig): Promise<ReleaseData> {
     headers.Authorization = `Bearer ${githubToken}`;
   }
 
+  const manifestPromise = fetchAppManifest(app);
   let outcome: "success" | "rate_limited" | "error" = "error";
 
   try {
@@ -133,7 +180,7 @@ export async function fetchAppRelease(app: AppConfig): Promise<ReleaseData> {
         response.status === 403 || response.status === 429
           ? "rate_limited"
           : "error";
-      return buildFallbackRelease(app);
+      return buildFallbackRelease(app, await manifestPromise);
     }
 
     const payload = (await response.json()) as GitHubReleaseResponse;
@@ -148,7 +195,10 @@ export async function fetchAppRelease(app: AppConfig): Promise<ReleaseData> {
         ? payload.name.trim()
         : null;
 
-    const updatedAt = pickLatestIsoDate(asset?.updated_at, payload.published_at);
+    const updatedAt = pickLatestIsoDate(
+      asset?.updated_at,
+      payload.published_at,
+    );
     const sizeBytes =
       typeof asset?.size === "number" && asset.size > 0 ? asset.size : null;
 
@@ -157,6 +207,7 @@ export async function fetchAppRelease(app: AppConfig): Promise<ReleaseData> {
     outcome = "success";
 
     return {
+      ...(await manifestPromise),
       version: extractVersion(
         releaseTitle,
         releaseBody,
@@ -180,7 +231,7 @@ export async function fetchAppRelease(app: AppConfig): Promise<ReleaseData> {
     };
   } catch {
     outcome = "error";
-    return buildFallbackRelease(app);
+    return buildFallbackRelease(app, await manifestPromise);
   } finally {
     metric("github_release.fetch", 1, { app: app.id, outcome });
     metric("github_release.duration_ms", performance.now() - startedAt, {
