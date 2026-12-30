@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { metric } from "@vercel/functions";
+import { getAppPagePath } from "@/lib/app-page";
 import { fetchAllAppsWithReleases } from "@/lib/github";
 import { resolveSiteOrigin } from "@/lib/site-url";
 
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
       sizeLabel: release.sizeLabel,
       downloadUrl: release.downloadUrl,
       releaseUrl: release.releaseUrl,
-      updatePageUrl: `${origin}/?app=${encodeURIComponent(app.id)}&update=1`,
+      updatePageUrl: `${origin}${getAppPagePath(app.id)}?update=1`,
       webUrl: app.webUrl ?? null,
       testProgramOnly: Boolean(app.testProgramOnly),
       sha256: release.sha256,

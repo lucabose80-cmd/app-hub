@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAppById } from "@/config/apps";
+import { getAppPagePath } from "@/lib/app-page";
 import { sanitizeCurrentVersion, sanitizeVersionCode } from "@/lib/version";
 
 const SAFE_FROM_RE = /^[a-z0-9_-]{1,32}$/i;
@@ -11,12 +12,11 @@ export async function GET(
   const { id } = await params;
   const app = getAppById(id);
 
-  const destination = new URL("/", request.nextUrl);
   if (!app) {
-    return NextResponse.redirect(destination, 307);
+    return NextResponse.redirect(new URL("/", request.nextUrl), 307);
   }
 
-  destination.searchParams.set("app", app.id);
+  const destination = new URL(getAppPagePath(app.id), request.nextUrl);
   destination.searchParams.set("update", "1");
 
   const current = sanitizeCurrentVersion(

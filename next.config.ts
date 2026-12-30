@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { APPS } from "./src/config/apps";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -9,6 +10,23 @@ const nextConfig: NextConfig = {
       revalidate: 300,
       expire: 3600,
     },
+  },
+  async redirects() {
+    return [
+      {
+        // Frühere Update-Adressen (/?app=anipulse&update=1) auf die Einzelansicht
+        source: "/",
+        has: [
+          {
+            type: "query",
+            key: "app",
+            value: `(?<id>${APPS.map((app) => app.id).join("|")})`,
+          },
+        ],
+        destination: "/app/:id",
+        permanent: false,
+      },
+    ];
   },
   async headers() {
     return [

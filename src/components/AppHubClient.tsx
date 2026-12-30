@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
@@ -18,16 +18,16 @@ import type { AppWithRelease, ReleaseData } from "@/lib/github";
 import { InstallGuide } from "@/components/InstallGuide";
 import { UpdateInfoBlock } from "@/components/UpdateInfoBlock";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import {
-  UpdateRedirectBanner,
-  type BannerAppSummary,
-} from "@/components/UpdateRedirectBanner";
+import { UpdateRedirectBanner } from "@/components/UpdateRedirectBanner";
+import { isUpdateIntent } from "@/lib/app-page";
 import { useHubView } from "@/lib/use-hub-view";
 
 interface AppHubClientProps {
   items: AppWithRelease[];
   fetchedAtFormatted: string | null;
   currentYear: number;
+  /** Nur die eine App aus `items` zeigen, ohne Hinweise auf weitere Apps. */
+  singleApp?: boolean;
 }
 
 /** App-Version wie in den Einstellungen der App; ohne Manifest die APK-Nummer. */
@@ -51,36 +51,13 @@ function getSafeWebUrl(webUrl?: string): { href: string; host: string } | null {
   }
 }
 
-function UrlSelectedAppSync({
-  validIds,
-  onSelect,
-  onUnlockTestApp,
-}: {
-  validIds: string[];
-  onSelect: (id: string) => void;
-  onUnlockTestApp: (id: string | null) => void;
-}) {
-  const searchParams = useSearchParams();
-  const appParam = searchParams.get("app")?.trim().toLowerCase() ?? "";
-  const updateParam = searchParams.get("update")?.trim().toLowerCase() ?? "";
-  const fromParam = searchParams.get("from")?.trim() ?? "";
+/** Schaltet eine Testprogramm-App frei, wenn man aus ihrer APK kommt. */
+function TestAppUnlock({ onUnlock }: { onUnlock: (unlocked: boolean) => void }) {
+  const unlocked = isUpdateIntent(useSearchParams());
 
   useEffect(() => {
-    if (!appParam) {
-      onUnlockTestApp(null);
-      return;
-    }
-
-    const match = validIds.find((id) => id.toLowerCase() === appParam);
-    if (match) {
-      onSelect(match);
-      const isUpdateIntent =
-        updateParam === "1" || updateParam === "true" || Boolean(fromParam);
-      onUnlockTestApp(isUpdateIntent ? match : null);
-    } else {
-      onUnlockTestApp(null);
-    }
-  }, [appParam, updateParam, fromParam, validIds, onSelect, onUnlockTestApp]);
+    onUnlock(unlocked);
+  }, [unlocked, onUnlock]);
 
   return null;
 }
@@ -325,38 +302,23 @@ export function AppHubClient({
   items,
   fetchedAtFormatted,
   currentYear,
+  singleApp = false,
 }: AppHubClientProps) {
-  const [view, setView] = useHubView();
+  const [storedView, setView] = useHubView();
+  const view = singleApp ? "spotlight" : storedView;
   const [selectedAppId, setSelectedAppId] = useState<string>(
     items[0]?.app.id ?? "anipulse",
   );
-  const [unlockedTestAppId, setUnlockedTestAppId] = useState<string | null>(
-    null,
-  );
+  const [testAppUnlocked, setTestAppUnlocked] = useState(false);
 
   const activeItem =
     items.find((item) => item.app.id === selectedAppId) ?? items[0];
   const otherItems = items.filter((item) => item.app.id !== activeItem?.app.id);
 
-  const validIds = useMemo(() => items.map((item) => item.app.id), [items]);
-
   const isAppLocked = (app: AppConfig) =>
-    Boolean(app.testProgramOnly) && unlockedTestAppId !== app.id;
+    Boolean(app.testProgramOnly) && !testAppUnlocked;
   const isAppUnlockedTest = (app: AppConfig) =>
-    Boolean(app.testProgramOnly) && unlockedTestAppId === app.id;
-
-  const bannerApps: BannerAppSummary[] = items.map(({ app, release }) => ({
-    id: app.id,
-    name: app.name,
-    iconPath: app.iconPath,
-    accent: app.accent,
-    version: release.version,
-    versionCode: release.versionCode,
-    sizeLabel: release.sizeLabel,
-    downloadUrl: release.downloadUrl,
-    assetName: app.assetName,
-    testProgramOnly: app.testProgramOnly,
-  }));
+    Boolean(app.testProgramOnly) && testAppUnlocked;
 
   const activeColors = activeItem
     ? ACCENT_CLASSES[activeItem.app.accent]
@@ -396,46 +358,48 @@ export function AppHubClient({
           </a>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label="Ansicht wechseln"
-              className="inline-flex items-center gap-1 rounded-xl border p-0.5 text-xs"
-              style={{
-                backgroundColor: "var(--tab-track-bg)",
-                borderColor: "var(--tab-track-border)",
-              }}
-            >
-              {(
-                [
-                  { id: "grid", label: "Raster" },
-                  { id: "list", label: "Liste" },
-                  { id: "spotlight", label: "Spotlight" },
-                ] as const
-              ).map((tab) => {
-                const isActive = view === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setView(tab.id)}
-                    className="rounded-lg px-2.5 py-1 font-medium transition-colors cursor-pointer"
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: "var(--tab-active-bg)",
-                            color: "var(--tab-active-fg)",
-                          }
-                        : {
-                            color: "var(--tab-idle-fg)",
-                          }
-                    }
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
+            {singleApp ? null : (
+              <div
+                role="group"
+                aria-label="Ansicht wechseln"
+                className="inline-flex items-center gap-1 rounded-xl border p-0.5 text-xs"
+                style={{
+                  backgroundColor: "var(--tab-track-bg)",
+                  borderColor: "var(--tab-track-border)",
+                }}
+              >
+                {(
+                  [
+                    { id: "grid", label: "Raster" },
+                    { id: "list", label: "Liste" },
+                    { id: "spotlight", label: "Spotlight" },
+                  ] as const
+                ).map((tab) => {
+                  const isActive = view === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setView(tab.id)}
+                      className="rounded-lg px-2.5 py-1 font-medium transition-colors cursor-pointer"
+                      style={
+                        isActive
+                          ? {
+                              backgroundColor: "var(--tab-active-bg)",
+                              color: "var(--tab-active-fg)",
+                            }
+                          : {
+                              color: "var(--tab-idle-fg)",
+                            }
+                      }
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <ThemeToggle />
           </div>
@@ -443,29 +407,31 @@ export function AppHubClient({
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-7 px-4 py-7 sm:px-6 sm:py-11 lg:px-8">
-        {/* Ruhiger Hero */}
-        <section aria-labelledby="hero-title" className="max-w-2xl space-y-2.5">
-          <h1
-            id="hero-title"
-            className="text-3xl font-semibold tracking-tight leading-[1.08] sm:text-5xl"
-          >
-            Direkte Android-APKs, immer aktuell.
-          </h1>
-          <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-            Alle eigenen Apps an einem Ort — direkte Android-APKs mit einem Tipp
-            sowie Web-Adressen für iOS &amp; Browser.
-          </p>
-        </section>
-
-        {/* Kontextbezogener Update-Hinweis & URL-Auswahl bei ?app=...&update=1 */}
-        <Suspense fallback={null}>
-          <UrlSelectedAppSync
-            validIds={validIds}
-            onSelect={setSelectedAppId}
-            onUnlockTestApp={setUnlockedTestAppId}
-          />
-          <UpdateRedirectBanner apps={bannerApps} />
-        </Suspense>
+        {singleApp && activeItem ? (
+          <>
+            <h1 className="sr-only">{activeItem.app.name}</h1>
+            <Suspense fallback={null}>
+              <TestAppUnlock onUnlock={setTestAppUnlocked} />
+              <UpdateRedirectBanner
+                app={activeItem.app}
+                release={activeItem.release}
+              />
+            </Suspense>
+          </>
+        ) : (
+          <section aria-labelledby="hero-title" className="max-w-2xl space-y-2.5">
+            <h1
+              id="hero-title"
+              className="text-3xl font-semibold tracking-tight leading-[1.08] sm:text-5xl"
+            >
+              Direkte Android-APKs, immer aktuell.
+            </h1>
+            <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+              Alle eigenen Apps an einem Ort — direkte Android-APKs mit einem Tipp
+              sowie Web-Adressen für iOS &amp; Browser.
+            </p>
+          </section>
+        )}
 
         {/* 1. RASTER-ANSICHT (Default: echtes 2-Spalten-Raster auch am Handy!) */}
         {view === "grid" && activeItem ? (
@@ -1013,59 +979,61 @@ export function AppHubClient({
         {view === "spotlight" && activeItem ? (
           <section aria-label="App im Spotlight" className="space-y-6">
             {/* Zentriertes Glass App-Switcher Dock */}
-            <div className="flex justify-center">
-              <div
-                role="group"
-                aria-label="App im Spotlight wählen"
-                className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border p-1.5 backdrop-blur-xl"
-                style={{
-                  backgroundColor: "var(--tab-track-bg)",
-                  borderColor: "var(--tab-track-border)",
-                }}
-              >
-                {items.map(({ app, release }) => {
-                  const isActive = app.id === activeItem.app.id;
-                  const locked = isAppLocked(app);
-                  return (
-                    <button
-                      key={app.id}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => setSelectedAppId(app.id)}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all cursor-pointer"
-                      style={
-                        isActive
-                          ? {
-                              backgroundColor: "var(--tab-active-bg)",
-                              color: "var(--tab-active-fg)",
-                            }
-                          : {
-                              color: "var(--tab-idle-fg)",
-                            }
-                      }
-                    >
-                      <AppIcon
-                        name={app.name}
-                        iconPath={app.iconPath}
-                        sizeClass="h-5 w-5"
-                        muted={locked}
-                      />
-                      <span>{app.name}</span>
-                      {locked ? (
-                        <Lock
-                          className="h-3 w-3 shrink-0 opacity-75"
-                          aria-hidden="true"
+            {singleApp ? null : (
+              <div className="flex justify-center">
+                <div
+                  role="group"
+                  aria-label="App im Spotlight wählen"
+                  className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border p-1.5 backdrop-blur-xl"
+                  style={{
+                    backgroundColor: "var(--tab-track-bg)",
+                    borderColor: "var(--tab-track-border)",
+                  }}
+                >
+                  {items.map(({ app, release }) => {
+                    const isActive = app.id === activeItem.app.id;
+                    const locked = isAppLocked(app);
+                    return (
+                      <button
+                        key={app.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setSelectedAppId(app.id)}
+                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all cursor-pointer"
+                        style={
+                          isActive
+                            ? {
+                                backgroundColor: "var(--tab-active-bg)",
+                                color: "var(--tab-active-fg)",
+                              }
+                            : {
+                                color: "var(--tab-idle-fg)",
+                              }
+                        }
+                      >
+                        <AppIcon
+                          name={app.name}
+                          iconPath={app.iconPath}
+                          sizeClass="h-5 w-5"
+                          muted={locked}
                         />
-                      ) : getDisplayVersion(release) ? (
-                        <span className="font-mono text-xs opacity-75">
-                          {getDisplayVersion(release)}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
+                        <span>{app.name}</span>
+                        {locked ? (
+                          <Lock
+                            className="h-3 w-3 shrink-0 opacity-75"
+                            aria-hidden="true"
+                          />
+                        ) : getDisplayVersion(release) ? (
+                          <span className="font-mono text-xs opacity-75">
+                            {getDisplayVersion(release)}
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
             <article
               className={`${
