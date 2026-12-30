@@ -59,7 +59,15 @@ Wenn `updateCheck.updateAvailable === true` ist, kannst du den Nutzer einfach im
 https://<deine-app-hub-domain>/update/anipulse?current=2.0.12&currentCode=12
 ```
 
-Die Route `/update/[id]` leitet automatisch weiter auf `/?app=anipulse&update=1&current=2.0.12&currentCode=12`, wodurch ganz oben das **Update-Banner mit Versionsvergleich (`v2.0.12 → v2.0.16`) und direktem Download-Button** erscheint.
+Die Route `/update/[id]` leitet automatisch weiter auf `/app/anipulse?update=1&current=2.0.12&currentCode=12`. Dort steht **nur diese eine App**: oben das **Update-Banner mit Versionsvergleich (`v2.0.12 → v2.0.16`) und direktem Download-Button**, darunter ihre Details. Alle Apps zusammen zeigt nur die Startseite `/`. Ältere Adressen der Form `/?app=anipulse&update=1` landen ebenfalls in der Einzelansicht.
+
+### 3. Nutzer der Web-Version auf die APK hinweisen
+
+```text
+https://<deine-app-hub-domain>/update/anipulse?from=web
+```
+
+Mit `from=web` erscheint dieselbe Einzelansicht ohne Update-Banner, weil noch keine APK installiert ist.
 
 ---
 
